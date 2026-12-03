@@ -358,7 +358,7 @@ window.logoutCustomer=async()=>{await signOut(auth);$('customerdialog').close();
 
 function listenCustomerOrders(customerId){
   if(custOrdersUnsub)custOrdersUnsub();
-  const q=query(collection(db,'orders'),where('customerId','==',customerId));
+  const q=query(collection(db,'orders'),where('customerUid','==',currentCustomer.uid));
   custOrdersUnsub=onSnapshot(q,snap=>{
     const list=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
     if(!list.length){$('custOrdersList').innerHTML='<p style="color:#64748b">আপনি এখনও কোনো অর্ডার করেননি।</p>';return;}
@@ -423,13 +423,18 @@ window.openCart=()=>{
 window.removeCart=id=>{const x=cart.find(x=>x.id===id);if(x)x.qty--;cart=cart.filter(x=>x.qty>0);saveCart();openCart();};
 
 window.submitOrder=async()=>{
+  if(!currentCustomer){
+    alert('অর্ডার করতে প্রথমে Mobile OTP দিয়ে Login করুন।');
+    openCustomerModal();
+    return;
+  }
   if(!cart.length)return alert('কার্ট খালি');
   const customer=$('custname').value.trim(),phone=$('custphone').value.trim(),address=$('custaddress').value.trim();
   if(!customer||!phone||!address)return alert('নাম, ফোন ও ঠিকানা পূরণ করুন');
   const order={
     invoiceNo:'MDH-'+Date.now().toString().slice(-8),
-    customerId:currentCustomer?currentCustomer.customerId:'GUEST',
-    customerUid:currentCustomer?currentCustomer.uid:null,
+    customerId:currentCustomer.customerId,
+    customerUid:currentCustomer.uid,
     customer,phone,address,paymentMethod:'Cash on Delivery',
     items:[...cart],total:cart.reduce((s,x)=>s+x.price*x.qty,0),
     createdAt:new Date().toISOString(),status:'Pending'
@@ -590,3 +595,4 @@ window.removeOrderItem=async(orderId,idx)=>{
 </script>
 </body>
 </html>
+
