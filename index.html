@@ -239,7 +239,11 @@ onAuthStateChanged(auth,async user=>{
   }
 
   if(custSnap && custSnap.exists()){
-    currentCustomer={uid:user.uid,...custSnap.data()};
+    const data=custSnap.data();
+    currentCustomer={uid:user.uid,email:data.email||user.email||'',...data};
+    if(!data.email && user.email){
+      try{await updateDoc(doc(db,'customers',user.uid),{email:user.email});}catch(_){}
+    }
     admin=false;
     $('login').classList.remove('hide');
     $('admininside').classList.add('hide');
@@ -247,8 +251,8 @@ onAuthStateChanged(auth,async user=>{
     $('custAuthView').classList.add('hide');
     $('custDashView').classList.remove('hide');
     $('dashCustName').textContent=currentCustomer.name||'Customer';
-    $('dashCustId').textContent=`ID: ${currentCustomer.customerId}`;
-    $('dashCustInfo').textContent=`📞 ${currentCustomer.phone||''} | 📍 ${currentCustomer.address||''}`;
+    $('dashCustId').textContent=`ID: ${currentCustomer.customerId} · ${currentCustomer.email||''}`;
+    $('dashCustInfo').textContent=`✉ ${currentCustomer.email||''} | 📞 ${currentCustomer.phone||''} | 📍 ${currentCustomer.address||''}`;
     listenCustomerOrders(currentCustomer.customerId);
   }else{
     currentCustomer=null;
@@ -283,7 +287,7 @@ window.handleCustomerAuth=async()=>{
       const cred=await createUserWithEmailAndPassword(auth,email,pass);
       const customerId=generateCustomerId();
       await setDoc(doc(db,'customers',cred.user.uid),{
-        customerId,name,phone,address,email,createdAt:new Date().toISOString()
+        customerId,name,phone,address,email:cred.user.email||email,createdAt:new Date().toISOString()
       });
     }else{
       await signInWithEmailAndPassword(auth,email,pass);
@@ -313,7 +317,7 @@ function listenCustomerOrders(customerId){
           <b>Invoice: ${esc(o.invoiceNo)}</b>
           <span class="badge ${esc(status)}">${esc(status)}</span>
         </div>
-        <small style="color:#64748b">তারিখ: ${new Date(o.createdAt).toLocaleString('en-GB')} | Payment: Cash on Delivery</small>
+        <small style="color:#64748b">Customer ID: <b>${esc(o.customerId||'')}</b> (${esc(o.customerEmail||currentCustomer?.email||'')}) · তারিখ: ${new Date(o.createdAt).toLocaleString('en-GB')} | Payment: Cash on Delivery</small>
         <div style="margin:8px 0;font-size:.9rem">
           ${(o.items||[]).map(x=>`• ${esc(x.name)} (৳${x.price} × ${x.qty}) = ৳${x.price*x.qty}`).join('<br>')}
         </div>
@@ -383,7 +387,7 @@ window.openCart=()=>{
   $('total').textContent='মোট: ৳'+cart.reduce((s,x)=>s+x.price*x.qty,0);
   $('ordermsg').textContent='';
   if(currentCustomer){
-    $('cartCustBadge').textContent=`(${currentCustomer.customerId})`;
+    $('cartCustBadge').textContent=`(${currentCustomer.customerId} · ${currentCustomer.email||''})`;
     if(!$('custname').value)$('custname').value=currentCustomer.name||'';
     if(!$('custphone').value)$('custphone').value=currentCustomer.phone||'';
     if(!$('custaddress').value)$('custaddress').value=currentCustomer.address||'';
@@ -403,6 +407,7 @@ window.submitOrder=async()=>{
   const order={
     invoiceNo:'MDH-'+Date.now().toString().slice(-8),
     customerId:currentCustomer?currentCustomer.customerId:'GUEST',
+    customerEmail:currentCustomer?(currentCustomer.email||''):'',
     customerUid:currentCustomer?currentCustomer.uid:null,
     customer,phone,address,
     paymentMethod:'Cash on Delivery',
@@ -423,11 +428,14 @@ window.submitOrder=async()=>{
 };
 
 function renderInvoiceHTML(o){
+  const custLabel=o.customerId && o.customerId!=='GUEST'
+    ? `${esc(o.customerId)}${o.customerEmail?` (${esc(o.customerEmail)})`:''}`
+    : 'GUEST';
   $('invoiceContent').innerHTML=`
     <h2>MEGHNA DRUG HOUSE</h2>
     <p>
       <b>INVOICE:</b> ${esc(o.invoiceNo)}<br>
-      <b>CUSTOMER ID:</b> ${esc(o.customerId||'GUEST')}<br>
+      <b>CUSTOMER ID:</b> ${custLabel}<br>
       <b>DATE:</b> ${new Date(o.createdAt||Date.now()).toLocaleString('en-GB')}<br>
       <b>STATUS:</b> ${esc(o.status||'Pending')} | <b>PAYMENT:</b> ${esc(o.paymentMethod||'Cash on Delivery')}
     </p>
@@ -539,9 +547,14 @@ function renderAdminOrders(){
   const filtered=ordersData.filter(o=>(o.status||'Pending')===activeOrderTab);
   $('orders').innerHTML=filtered.map(o=>{
     const st=o.status||'Pending';
+    const custId=o.customerId||'GUEST';
+    const custEmail=o.customerEmail||'';
+    const custDisplay=custId!=='GUEST' && custEmail
+      ? `<b>${esc(custId)}</b> · <small style="color:#475569">${esc(custEmail)}</small>`
+      : `<b>${esc(custId)}</b>`;
     return `<div class="admin-item">
       <div>
-        <b>${esc(o.invoiceNo||'')}</b> <span class="badge ${esc(st)}">${esc(st)}</span> · <small>Customer ID: <b>${esc(o.customerId||'GUEST')}</b></small><br>
+        <b>${esc(o.invoiceNo||'')}</b> <span class="badge ${esc(st)}">${esc(st)}</span> · <small>Customer ID: ${custDisplay}</small><br>
         <b>${esc(o.customer||'')}</b> · ${esc(o.phone||'')} · <b>৳${o.total}</b> (COD)<br>
         <small>${esc(o.address||'')}</small><br>
         <small>${(o.items||[]).map(x=>esc(x.name)+' × '+x.qty).join(', ')}</small>
