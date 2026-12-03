@@ -6,14 +6,14 @@
 <title>Meghna Drug House — Online Pharmacy & Healthcare</title>
 <style>
 :root{--navy:#071b34;--navy2:#102b4b;--navy3:#17395f;--orange:#ff7900;--border:#294767}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Sans Bengali',sans-serif;background:var(--navy);color:#f3f7fc;padding-bottom:75px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,'Noto Sans Bengali',sans-serif;background:var(--navy);color:#f3f7fc;padding-bottom:75px}
 header{background:var(--navy2);padding:16px 4%;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--border)}
-.header-top,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1240px;margin:auto}
+.header-top,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1280px;margin:auto}
 header h1{margin:0;font-size:1.3rem}header small,.muted{color:#b8c8dc}
 .btn{border:0;border-radius:9px;padding:10px 14px;background:var(--orange);color:white;font-weight:700;cursor:pointer}.btn.alt{background:white;color:var(--navy)}.btn.red{background:#dc2626}.btn.dark{background:var(--navy)}.btn.green{background:#059669}.btn.sm{padding:6px 10px;font-size:.85rem}.btn:disabled{opacity:.5;cursor:not-allowed}
-.wrap{max-width:1240px;margin:auto;padding:18px 16px}.search{width:100%;padding:14px 18px;border-radius:28px;border:1px solid #2d527a;background:var(--navy3);color:white;font-size:1rem;margin-bottom:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}.category{grid-column:1/-1;margin:15px 0}.category h2{border-left:5px solid var(--orange);padding-left:12px}
-.card{background:var(--navy2);border:1px solid var(--border);border-radius:16px;overflow:hidden;padding-bottom:14px;position:relative}.photo{height:180px;background:white;display:flex;align-items:center;justify-content:center;padding:8px}.photo img{width:100%;height:100%;object-fit:contain}.card h3{padding:0 12px;min-height:42px;font-size:.95rem}.buy{display:flex;align-items:center;justify-content:space-between;padding:0 12px}.price{font-size:1.15rem;font-weight:800}.old{text-decoration:line-through;color:#b8c8dc;font-size:.85rem}.plus{border:0;border-radius:50%;width:42px;height:42px;background:var(--orange);color:white;font-size:1.6rem;cursor:pointer}
+.wrap{max-width:1280px;margin:auto;padding:18px 16px}.search{width:100%;padding:14px 18px;border-radius:28px;border:1px solid #2d527a;background:var(--navy3);color:white;font-size:1rem;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px}.category{grid-column:1/-1;margin:15px 0}.category h2{border-left:5px solid var(--orange);padding-left:12px}
+.card{background:var(--navy2);border:1px solid var(--border);border-radius:16px;overflow:hidden;padding-bottom:14px;position:relative}.photo{height:175px;background:white;display:flex;align-items:center;justify-content:center;padding:8px}.photo img{width:100%;height:100%;object-fit:contain}.card h3{padding:0 12px;min-height:42px;font-size:.95rem;margin:10px 0}.buy{display:flex;align-items:center;justify-content:space-between;padding:0 12px}.price{font-size:1.12rem;font-weight:800}.old{text-decoration:line-through;color:#b8c8dc;font-size:.84rem}.plus{border:0;border-radius:50%;width:40px;height:40px;background:var(--orange);color:white;font-size:1.5rem;cursor:pointer}
 .panel,dialog{background:white;color:#172033;border:0;border-radius:15px;padding:18px}.panel{margin:18px 0}dialog{width:min(680px,94%);max-height:90vh;overflow:auto}dialog::backdrop{background:#0009}
 input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;color:#172033}.row input,.row select{flex:1;min-width:150px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.image-picker{display:flex;flex-direction:column;gap:8px}.preview{width:120px;height:120px;border:1px dashed #94a3b8;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#64748b;background:#f8fafc}.preview img{width:100%;height:100%;object-fit:contain}.admin-item{padding:12px 0;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;color:#172033}.hide{display:none!important}.empty{grid-column:1/-1;text-align:center;padding:25px;background:var(--navy2);border-radius:12px}.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--navy2);display:flex;justify-content:space-around;padding:10px;z-index:5;border-top:1px solid var(--border)}.bottom button{border:0;background:none;color:white;font-size:1rem;cursor:pointer}.bottom small{display:block;font-size:.7rem}
 .badge{display:inline-block;padding:3px 9px;border-radius:12px;font-size:.78rem;font-weight:700;background:#e2e8f0;color:#1e293b}
@@ -44,7 +44,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
 
   <!-- ADMIN PANEL -->
   <section id="admin" class="panel hide">
-    <div class="row"><h2>Admin Panel</h2><button class="btn dark" onclick="showAdmin()">স্টোরে ফিরুন</button></div>
+    <div class="row"><h2>Admin Panel</h2><button class="btn dark" onclick="goHome()">স্টোরে ফিরুন</button></div>
     <div id="login">
       <p>Admin লগইন (Firebase Authentication)</p>
       <div class="row">
@@ -77,10 +77,10 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
           <input id="pdiscount" type="number" min="0" max="100" step="0.01" value="0" placeholder="Discount (%)">
           <input id="pstock" type="number" min="0" value="10" placeholder="Stock">
           <div class="image-picker">
-            <label for="pimage"><b>পণ্যের ছবি — Gallery থেকে নির্বাচন করুন</b></label>
-            <input id="pimage" type="file" accept="image/*">
+            <label for="pimageurl"><b>পণ্যের ছবির URL</b></label>
+            <input id="pimageurl" type="url" placeholder="https://example.com/product.jpg" oninput="handleImageUrlInput()">
             <div id="imagepreview" class="preview">ছবির Preview</div>
-            <small id="imagehint" class="muted" style="color:#64748b">ছবি নির্বাচন করুন (সর্বোচ্চ ৫ MB)</small>
+            <small id="imagehint" class="muted" style="color:#64748b">সরাসরি ছবির URL দিন</small>
           </div>
         </div>
         <div class="row" style="justify-content:flex-start;margin-top:12px">
@@ -94,6 +94,9 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
       <div id="adminproducts"></div>
 
       <h3>Orders</h3>
+      <div class="box" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;margin-bottom:12px">
+        <b>✅ মোট Delivered অর্ডারের পরিমাণ: <span id="deliveredTotalAmount">৳0</span></b>
+      </div>
       <div class="row" style="justify-content:flex-start;gap:8px;margin-bottom:12px">
         <button id="tabPending" class="btn sm" onclick="setOrderTab('Pending')">Pending (<span id="countPending">0</span>)</button>
         <button id="tabConfirmed" class="btn sm alt" style="border:1px solid #cbd5e1" onclick="setOrderTab('Confirmed')">Confirmed (<span id="countConfirmed">0</span>)</button>
@@ -118,7 +121,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
       <input id="regPhone" placeholder="মোবাইল নম্বর"><br><br>
       <textarea id="regAddress" rows="2" placeholder="ডেলিভারি ঠিকানা"></textarea><br><br>
     </div>
-    <input id="custEmail" type="email" placeholder="ইমেইল (Email)"><br><br>
+    <input id="custEmail" type="email" placeholder="ইমেইল (Login-এর জন্য)"><br><br>
     <input id="custPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"><br><br>
     <p id="custAuthMsg" style="color:#dc2626;margin:4px 0"></p>
     <div class="row">
@@ -174,25 +177,24 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
 </dialog>
 
 <nav class="bottom">
-  <button onclick="scrollTo(0,0)">⌂<small>Home</small></button>
-  <button onclick="products.scrollIntoView({behavior:'smooth'})">▦<small>Products</small></button>
-  <button onclick="openCart()">🛒<small>Cart</small></button>
-  <button onclick="openCustomerModal()">👤<small>Account</small></button>
-  <button onclick="showAdmin()">⚙<small>Admin</small></button>
+  <button type="button" onclick="goHome()">⌂<small>Home</small></button>
+  <button type="button" onclick="goProducts()">▦<small>Products</small></button>
+  <button type="button" onclick="openCart()">🛒<small>Cart</small></button>
+  <button type="button" onclick="openCustomerModal()">👤<small>Account</small></button>
+  <button type="button" onclick="showAdmin()">⚙<small>Admin</small></button>
 </nav>
 
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import{getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,setDoc,getDoc,onSnapshot,query,where,orderBy}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import{getStorage,ref,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
 const firebaseConfig={apiKey:"AIzaSyA93x9A5F7Eiv6HIH0T7ygDnk2qag-nawM",authDomain:"meghna-drug-house.firebaseapp.com",projectId:"meghna-drug-house",storageBucket:"meghna-drug-house.firebasestorage.app",messagingSenderId:"148434652167",appId:"1:148434652167:web:b279247c7aec5083a82ea2",measurementId:"G-YCLWYENWVY"};
-const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app),storage=getStorage(app);
+const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 
 let productsData=[],ordersData=[],cart=JSON.parse(localStorage.getItem('mdh_cart')||'[]');
 let admin=false,currentCustomer=null,isRegisterMode=false;
-let editingId=null,currentImageUrl='',selectedImage=null,activeAdminOrderId=null,custOrdersUnsub=null;
+let editingId=null,currentImageUrl='',activeAdminOrderId=null,custOrdersUnsub=null;
 let activeOrderTab='Pending';
 
 const $=id=>document.getElementById(id);
@@ -201,6 +203,18 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function generateCustomerId(){
   return `MDH-C-${Math.floor(100000+Math.random()*900000)}`;
 }
+
+window.goHome=()=>{
+  $('admin').classList.add('hide');
+  document.documentElement.scrollTop=0;
+  document.body.scrollTop=0;
+  window.scrollTo(0,0);
+};
+
+window.goProducts=()=>{
+  $('admin').classList.add('hide');
+  $('products').scrollIntoView({behavior:'smooth'});
+};
 
 // Products Listener
 onSnapshot(collection(db,'products'),snap=>{
@@ -239,7 +253,8 @@ onAuthStateChanged(auth,async user=>{
   }
 
   if(custSnap && custSnap.exists()){
-    currentCustomer={uid:user.uid,...custSnap.data()};
+    const data=custSnap.data();
+    currentCustomer={uid:user.uid,...data};
     admin=false;
     $('login').classList.remove('hide');
     $('admininside').classList.add('hide');
@@ -247,7 +262,7 @@ onAuthStateChanged(auth,async user=>{
     $('custAuthView').classList.add('hide');
     $('custDashView').classList.remove('hide');
     $('dashCustName').textContent=currentCustomer.name||'Customer';
-    $('dashCustId').textContent=`ID: ${currentCustomer.customerId}`;
+    $('dashCustId').textContent=`ID: ${currentCustomer.customerId}${currentCustomer.phone?` · 📞 ${currentCustomer.phone}`:''}`;
     $('dashCustInfo').textContent=`📞 ${currentCustomer.phone||''} | 📍 ${currentCustomer.address||''}`;
     listenCustomerOrders(currentCustomer.customerId);
   }else{
@@ -283,7 +298,7 @@ window.handleCustomerAuth=async()=>{
       const cred=await createUserWithEmailAndPassword(auth,email,pass);
       const customerId=generateCustomerId();
       await setDoc(doc(db,'customers',cred.user.uid),{
-        customerId,name,phone,address,email,createdAt:new Date().toISOString()
+        customerId,name,phone,address,createdAt:new Date().toISOString()
       });
     }else{
       await signInWithEmailAndPassword(auth,email,pass);
@@ -307,13 +322,14 @@ function listenCustomerOrders(customerId){
     $('custOrdersList').innerHTML=list.map(o=>{
       const status=o.status||'Pending';
       const canDelete=(status==='Pending');
+      const custPhone=o.phone||currentCustomer?.phone||'';
       return `
       <div class="box">
         <div class="row">
           <b>Invoice: ${esc(o.invoiceNo)}</b>
           <span class="badge ${esc(status)}">${esc(status)}</span>
         </div>
-        <small style="color:#64748b">তারিখ: ${new Date(o.createdAt).toLocaleString('en-GB')} | Payment: Cash on Delivery</small>
+        <small style="color:#64748b">Customer ID: <b>${esc(o.customerId||'')}</b>${custPhone?` · 📞 <b>${esc(custPhone)}</b>`:''} · তারিখ: ${new Date(o.createdAt).toLocaleString('en-GB')} | Payment: Cash on Delivery</small>
         <div style="margin:8px 0;font-size:.9rem">
           ${(o.items||[]).map(x=>`• ${esc(x.name)} (৳${x.price} × ${x.qty}) = ৳${x.price*x.qty}`).join('<br>')}
         </div>
@@ -383,7 +399,7 @@ window.openCart=()=>{
   $('total').textContent='মোট: ৳'+cart.reduce((s,x)=>s+x.price*x.qty,0);
   $('ordermsg').textContent='';
   if(currentCustomer){
-    $('cartCustBadge').textContent=`(${currentCustomer.customerId})`;
+    $('cartCustBadge').textContent=`(${currentCustomer.customerId}${currentCustomer.phone?` · ${currentCustomer.phone}`:''})`;
     if(!$('custname').value)$('custname').value=currentCustomer.name||'';
     if(!$('custphone').value)$('custphone').value=currentCustomer.phone||'';
     if(!$('custaddress').value)$('custaddress').value=currentCustomer.address||'';
@@ -423,11 +439,14 @@ window.submitOrder=async()=>{
 };
 
 function renderInvoiceHTML(o){
+  const custLabel=o.customerId && o.customerId!=='GUEST'
+    ? `${esc(o.customerId)}${o.phone?` · 📞 ${esc(o.phone)}`:''}`
+    : `GUEST${o.phone?` · 📞 ${esc(o.phone)}`:''}`;
   $('invoiceContent').innerHTML=`
     <h2>MEGHNA DRUG HOUSE</h2>
     <p>
       <b>INVOICE:</b> ${esc(o.invoiceNo)}<br>
-      <b>CUSTOMER ID:</b> ${esc(o.customerId||'GUEST')}<br>
+      <b>CUSTOMER ID:</b> ${custLabel}<br>
       <b>DATE:</b> ${new Date(o.createdAt||Date.now()).toLocaleString('en-GB')}<br>
       <b>STATUS:</b> ${esc(o.status||'Pending')} | <b>PAYMENT:</b> ${esc(o.paymentMethod||'Cash on Delivery')}
     </p>
@@ -454,53 +473,63 @@ window.printInvoice=()=>{
 };
 
 // ================= ADMIN PANEL & ORDER MANAGEMENT =================
-window.showAdmin=()=>{$('admin').classList.toggle('hide');$('admin').scrollIntoView({behavior:'smooth'});};
+window.showAdmin=()=>{$('admin').classList.toggle('hide');if(!$('admin').classList.contains('hide'))$('admin').scrollIntoView({behavior:'smooth'});};
 window.loginAdmin=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('loginmsg').textContent='';}catch(e){$('loginmsg').textContent=e.message;}};
 window.logoutAdmin=()=>signOut(auth);
 
-$('pimage').addEventListener('change',e=>{
-  selectedImage=e.target.files?.[0]||null;
-  if(!selectedImage){preview(currentImageUrl);return;}
-  if(!selectedImage.type.startsWith('image/')){alert('শুধু image file নির্বাচন করুন');e.target.value='';selectedImage=null;return;}
-  if(selectedImage.size>5*1024*1024){alert('ছবির সাইজ ৫ MB-এর কম রাখুন');e.target.value='';selectedImage=null;return;}
-  const r=new FileReader();r.onload=()=>preview(r.result);r.readAsDataURL(selectedImage);$('imagehint').textContent=selectedImage.name;
-});
-function preview(src){$('imagepreview').innerHTML=src?`<img src="${src}" alt="Preview">`:'ছবির Preview';}
-async function uploadImage(file){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),imageRef=ref(storage,`products/${auth.currentUser.uid}/${Date.now()}-${safe}`);await uploadBytes(imageRef,file,{contentType:file.type});return getDownloadURL(imageRef);}
-function resetForm(){$('productform').reset();editingId=null;currentImageUrl='';selectedImage=null;$('formtitle').textContent='পণ্য যোগ করুন';$('saveproductbtn').textContent='Save Product';$('cancelEditBtn').classList.add('hide');$('imagehint').textContent='ছবি নির্বাচন করুন (সর্বোচ্চ ৫ MB)';preview('');}
+function preview(src){$('imagepreview').innerHTML=src?`<img src="${esc(src)}" alt="Preview">`:'ছবির Preview';}
+
+window.handleImageUrlInput=()=>{
+  const url=$('pimageurl').value.trim();
+  currentImageUrl=url;
+  preview(url);
+  $('imagehint').textContent=url?'Image URL সেট করা হয়েছে':'সরাসরি ছবির URL দিন';
+};
+
+function resetForm(){
+  $('productform').reset();
+  $('pimageurl').value='';
+  editingId=null;
+  currentImageUrl='';
+  $('formtitle').textContent='পণ্য যোগ করুন';
+  $('saveproductbtn').textContent='Save Product';
+  $('cancelEditBtn').classList.add('hide');
+  $('imagehint').textContent='সরাসরি ছবির URL দিন';
+  preview('');
+}
 window.cancelEdit=resetForm;
 
 $('productform').addEventListener('submit',async e=>{
   e.preventDefault();if(!admin)return alert('প্রথমে Admin Login করুন');
   const mrp=Number($('pmrp').value),discount=Math.max(0,Math.min(100,Number($('pdiscount').value||0)));
   if(!Number.isFinite(mrp)||mrp<=0)return alert('সঠিক MRP লিখুন');
-  const payload={name:$('pname').value.trim(),category:$('pcat').value.trim(),mrp,discount,price:Number((mrp*(1-discount/100)).toFixed(2)),stock:Number($('pstock').value||0),image:currentImageUrl};
+  const imageUrl=$('pimageurl').value.trim();
+  const payload={name:$('pname').value.trim(),category:$('pcat').value.trim(),mrp,discount,price:Number((mrp*(1-discount/100)).toFixed(2)),stock:Number($('pstock').value||0),image:imageUrl};
   const btn=$('saveproductbtn');btn.disabled=true;
   try{
-    if(selectedImage){$('uploadstatus').textContent='ছবি Firebase Storage-এ আপলোড হচ্ছে...';payload.image=await uploadImage(selectedImage);}
     $('uploadstatus').textContent='পণ্য সংরক্ষণ হচ্ছে...';
     if(editingId)await updateDoc(doc(db,'products',editingId),payload);
     else await addDoc(collection(db,'products'),payload);
     resetForm();$('uploadstatus').textContent='পণ্য সফলভাবে সংরক্ষণ হয়েছে।';
-  }catch(err){console.error(err);alert('সংরক্ষণ হয়নি: '+err.message);$('uploadstatus').textContent='Firebase Storage/Firestore Rules পরীক্ষা করুন।';}finally{btn.disabled=false;}
+  }catch(err){console.error(err);alert('সংরক্ষণ হয়নি: '+err.message);$('uploadstatus').textContent='Firestore Rules পরীক্ষা করুন।';}finally{btn.disabled=false;}
 });
 
 function renderAdminProducts(){
   if(!admin)return;
-  $('adminproducts').innerHTML=productsData.map(p=>`<div class="admin-item"><span><b>${esc(p.name)}</b> · MRP ৳${p.mrp??p.price} · ছাড় ${p.discount??0}% · বিক্রয়মূল্য ৳${p.price} · Stock ${p.stock??0}</span><span><button class="btn sm" onclick="editProduct('${p.id}')">Edit</button> <button class="btn sm red" onclick="deleteProduct('${p.id}')">Delete</button></span></div>`).join('')||'কোনো পণ্য নেই';
+  $('adminproducts').innerHTML=productsData.map(p=>`<div class="admin-item"><span><b>${esc(p.name)}</b> · MRP ৳${p.mrp??p.price} · ছাড় ${p.discount??0}% · বিক্রয়মূল্য ৳${p.price} · Stock ${p.stock??0}${p.image?` · <small style="color:#475569">URL: ${esc(p.image)}</small>`:''}</span><span><button class="btn sm" onclick="editProduct('${p.id}')">Edit</button> <button class="btn sm red" onclick="deleteProduct('${p.id}')">Delete</button></span></div>`).join('')||'কোনো পণ্য নেই';
 }
 
 window.editProduct=id=>{
   const p=productsData.find(x=>x.id===id);if(!p)return;
-  editingId=id;currentImageUrl=p.image||'';selectedImage=null;
+  editingId=id;currentImageUrl=p.image||'';
   $('pname').value=p.name||'';
   $('pcat').value=p.category||'';
   $('pmrp').value=p.mrp??p.price??'';
   $('pdiscount').value=p.discount??0;
   $('pstock').value=p.stock??0;
-  $('pimage').value='';
+  $('pimageurl').value=p.image||'';
   preview(currentImageUrl);
-  $('imagehint').textContent=currentImageUrl?'বর্তমান ছবি আছে; নতুন ছবি দিলে বদলে যাবে':'নতুন ছবি নির্বাচন করুন';
+  $('imagehint').textContent=currentImageUrl?'বর্তমান Image URL আছে':'সরাসরি ছবির URL দিন';
   $('formtitle').textContent='পণ্য পরিবর্তন করুন';
   $('saveproductbtn').textContent='Update Product';
   $('cancelEditBtn').classList.remove('hide');
@@ -527,10 +556,21 @@ window.setOrderTab=(tab)=>{
 
 function renderAdminOrders(){
   const counts={Pending:0,Confirmed:0,Delivered:0,Cancelled:0};
+  let deliveredTotal=0;
+
   ordersData.forEach(o=>{
     const st=o.status||'Pending';
     if(counts[st]!==undefined)counts[st]++;
+    if(st==='Delivered'){
+      const amt=Number(o.total ?? (o.items||[]).reduce((s,x)=>s+Number(x.price||0)*Number(x.qty||0),0) ?? 0);
+      deliveredTotal+=amt;
+    }
   });
+
+  if($('deliveredTotalAmount')){
+    $('deliveredTotalAmount').textContent=`৳${deliveredTotal.toFixed(0)}`;
+  }
+
   ['Pending','Confirmed','Delivered','Cancelled'].forEach(st=>{
     const el=$('count'+st);
     if(el)el.textContent=counts[st];
@@ -539,9 +579,14 @@ function renderAdminOrders(){
   const filtered=ordersData.filter(o=>(o.status||'Pending')===activeOrderTab);
   $('orders').innerHTML=filtered.map(o=>{
     const st=o.status||'Pending';
+    const custId=o.customerId||'GUEST';
+    const custPhone=o.phone||'';
+    const custDisplay=custId!=='GUEST' && custPhone
+      ? `<b>${esc(custId)}</b> · <small style="color:#475569">📞 ${esc(custPhone)}</small>`
+      : `<b>${esc(custId)}</b>${custPhone?` · <small style="color:#475569">📞 ${esc(custPhone)}</small>`:''}`;
     return `<div class="admin-item">
       <div>
-        <b>${esc(o.invoiceNo||'')}</b> <span class="badge ${esc(st)}">${esc(st)}</span> · <small>Customer ID: <b>${esc(o.customerId||'GUEST')}</b></small><br>
+        <b>${esc(o.invoiceNo||'')}</b> <span class="badge ${esc(st)}">${esc(st)}</span> · <small>Customer ID: ${custDisplay}</small><br>
         <b>${esc(o.customer||'')}</b> · ${esc(o.phone||'')} · <b>৳${o.total}</b> (COD)<br>
         <small>${esc(o.address||'')}</small><br>
         <small>${(o.items||[]).map(x=>esc(x.name)+' × '+x.qty).join(', ')}</small>
