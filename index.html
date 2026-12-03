@@ -8,17 +8,19 @@
 :root{--navy:#071b34;--navy2:#102b4b;--navy3:#17395f;--orange:#ff7900;--border:#294767}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,'Noto Sans Bengali',sans-serif;background:var(--navy);color:#f3f7fc;padding-bottom:75px}
 header{background:var(--navy2);padding:16px 4%;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--border)}
-.header-top,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1240px;margin:auto}
+.header-top,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1440px;margin:auto}
 header h1{margin:0;font-size:1.3rem}header small,.muted{color:#b8c8dc}
 .btn{border:0;border-radius:9px;padding:10px 14px;background:var(--orange);color:white;font-weight:700;cursor:pointer}.btn.alt{background:white;color:var(--navy)}.btn.red{background:#dc2626}.btn.dark{background:var(--navy)}.btn.green{background:#059669}.btn.sm{padding:6px 10px;font-size:.85rem}.btn:disabled{opacity:.5;cursor:not-allowed}
-.wrap{max-width:1240px;margin:auto;padding:18px 16px}.search{width:100%;padding:14px 18px;border-radius:28px;border:1px solid #2d527a;background:var(--navy3);color:white;font-size:1rem;margin-bottom:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}.category{grid-column:1/-1;margin:15px 0}.category h2{border-left:5px solid var(--orange);padding-left:12px}
-.card{background:var(--navy2);border:1px solid var(--border);border-radius:16px;overflow:hidden;padding-bottom:14px;position:relative}.photo{height:180px;background:white;display:flex;align-items:center;justify-content:center;padding:8px}.photo img{width:100%;height:100%;object-fit:contain}.card h3{padding:0 12px;min-height:42px;font-size:.95rem}.buy{display:flex;align-items:center;justify-content:space-between;padding:0 12px}.price{font-size:1.15rem;font-weight:800}.old{text-decoration:line-through;color:#b8c8dc;font-size:.85rem}.plus{border:0;border-radius:50%;width:42px;height:42px;background:var(--orange);color:white;font-size:1.6rem;cursor:pointer}
+.wrap{max-width:1440px;margin:auto;padding:18px 16px}.search{width:100%;padding:14px 18px;border-radius:28px;border:1px solid #2d527a;background:var(--navy3);color:white;font-size:1rem;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:10px}.category{grid-column:1/-1;margin:15px 0}.category h2{border-left:5px solid var(--orange);padding-left:12px}
+.card{background:var(--navy2);border:1px solid var(--border);border-radius:12px;overflow:hidden;padding-bottom:10px;position:relative;min-width:0}.photo{height:110px;background:white;display:flex;align-items:center;justify-content:center;padding:6px}.photo img{width:100%;height:100%;object-fit:contain}.card h3{padding:0 8px;min-height:36px;font-size:.8rem;line-height:1.25;margin:8px 0}.buy{display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:4px}.price{font-size:.9rem;font-weight:800}.old{text-decoration:line-through;color:#b8c8dc;font-size:.72rem}.plus{border:0;border-radius:50%;width:28px;height:28px;background:var(--orange);color:white;font-size:1.1rem;cursor:pointer;flex-shrink:0}
 .panel,dialog{background:white;color:#172033;border:0;border-radius:15px;padding:18px}.panel{margin:18px 0}dialog{width:min(680px,94%);max-height:90vh;overflow:auto}dialog::backdrop{background:#0009}
 input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;color:#172033}.row input,.row select{flex:1;min-width:150px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.image-picker{display:flex;flex-direction:column;gap:8px}.preview{width:120px;height:120px;border:1px dashed #94a3b8;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#64748b;background:#f8fafc}.preview img{width:100%;height:100%;object-fit:contain}.admin-item{padding:12px 0;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;color:#172033}.hide{display:none!important}.empty{grid-column:1/-1;text-align:center;padding:25px;background:var(--navy2);border-radius:12px}.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--navy2);display:flex;justify-content:space-around;padding:10px;z-index:5;border-top:1px solid var(--border)}.bottom button{border:0;background:none;color:white;font-size:1rem;cursor:pointer}.bottom small{display:block;font-size:.7rem}
 .badge{display:inline-block;padding:3px 9px;border-radius:12px;font-size:.78rem;font-weight:700;background:#e2e8f0;color:#1e293b}
 .badge.Pending{background:#fef3c7;color:#92400e}.badge.Confirmed{background:#dbeafe;color:#1e40af}.badge.Delivered{background:#d1fae5;color:#065f46}.badge.Cancelled{background:#fee2e2;color:#991b1b}
 .box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:10px 0}
+@media(max-width:1200px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:768px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:145px}.card h3{font-size:.88rem}.wrap{padding:12px}}
 </style>
 </head>
@@ -77,10 +79,11 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
           <input id="pdiscount" type="number" min="0" max="100" step="0.01" value="0" placeholder="Discount (%)">
           <input id="pstock" type="number" min="0" value="10" placeholder="Stock">
           <div class="image-picker">
-            <label for="pimage"><b>পণ্যের ছবি — Gallery থেকে নির্বাচন করুন</b></label>
+            <label for="pimageurl"><b>পণ্যের ছবি — Image URL অথবা Gallery থেকে নির্বাচন করুন</b></label>
+            <input id="pimageurl" type="url" placeholder="https://example.com/product.jpg" oninput="handleImageUrlInput()">
             <input id="pimage" type="file" accept="image/*">
             <div id="imagepreview" class="preview">ছবির Preview</div>
-            <small id="imagehint" class="muted" style="color:#64748b">ছবি নির্বাচন করুন (সর্বোচ্চ ৫ MB)</small>
+            <small id="imagehint" class="muted" style="color:#64748b">Image URL দিন অথবা ছবি নির্বাচন করুন (সর্বোচ্চ ৫ MB)</small>
           </div>
         </div>
         <div class="row" style="justify-content:flex-start;margin-top:12px">
@@ -94,6 +97,9 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
       <div id="adminproducts"></div>
 
       <h3>Orders</h3>
+      <div class="box" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;margin-bottom:12px">
+        <b>✅ মোট Delivered অর্ডারের পরিমাণ: <span id="deliveredTotalAmount">৳0</span></b>
+      </div>
       <div class="row" style="justify-content:flex-start;gap:8px;margin-bottom:12px">
         <button id="tabPending" class="btn sm" onclick="setOrderTab('Pending')">Pending (<span id="countPending">0</span>)</button>
         <button id="tabConfirmed" class="btn sm alt" style="border:1px solid #cbd5e1" onclick="setOrderTab('Confirmed')">Confirmed (<span id="countConfirmed">0</span>)</button>
@@ -360,8 +366,8 @@ window.renderProducts=()=>{
       <div class="grid">${items.map(p=>{
         const mrp=Number(p.mrp??p.price??0),price=Number(p.price??mrp),discount=Number(p.discount||0);
         return `<article class="card">
-          ${discount?`<div style="position:absolute;background:#ff7900;padding:5px 9px;border-radius:0 0 8px 0;font-weight:700;font-size:.8rem">-${discount}%</div>`:''}
-          <div class="photo">${p.image?`<img loading="lazy" src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.style.display='none';this.parentElement.insertAdjacentText('beforeend','💊')">`:'<span style="font-size:2.5rem">💊</span>'}</div>
+          ${discount?`<div style="position:absolute;background:#ff7900;padding:3px 7px;border-radius:0 0 8px 0;font-weight:700;font-size:.7rem">-${discount}%</div>`:''}
+          <div class="photo">${p.image?`<img loading="lazy" src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.style.display='none';this.parentElement.insertAdjacentText('beforeend','💊')">`:'<span style="font-size:2rem">💊</span>'}</div>
           <h3>${esc(p.name)}</h3>
           <div class="buy">
             <div><span class="price">৳${price.toFixed(0)}</span>${discount?`<br><span class="old">৳${mrp.toFixed(0)}</span>`:''}</div>
@@ -466,23 +472,40 @@ window.showAdmin=()=>{$('admin').classList.toggle('hide');$('admin').scrollIntoV
 window.loginAdmin=async()=>{try{await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('loginmsg').textContent='';}catch(e){$('loginmsg').textContent=e.message;}};
 window.logoutAdmin=()=>signOut(auth);
 
+window.handleImageUrlInput=()=>{
+  const url=$('pimageurl').value.trim();
+  if(url){
+    selectedImage=null;
+    $('pimage').value='';
+    currentImageUrl=url;
+    preview(url);
+    $('imagehint').textContent='Image URL ব্যবহার করা হচ্ছে';
+  }else if(!selectedImage){
+    currentImageUrl='';
+    preview('');
+    $('imagehint').textContent='Image URL দিন অথবা ছবি নির্বাচন করুন (সর্বোচ্চ ৫ MB)';
+  }
+};
+
 $('pimage').addEventListener('change',e=>{
   selectedImage=e.target.files?.[0]||null;
-  if(!selectedImage){preview(currentImageUrl);return;}
+  if(!selectedImage){preview($('pimageurl').value.trim()||currentImageUrl);return;}
   if(!selectedImage.type.startsWith('image/')){alert('শুধু image file নির্বাচন করুন');e.target.value='';selectedImage=null;return;}
   if(selectedImage.size>5*1024*1024){alert('ছবির সাইজ ৫ MB-এর কম রাখুন');e.target.value='';selectedImage=null;return;}
+  $('pimageurl').value='';
   const r=new FileReader();r.onload=()=>preview(r.result);r.readAsDataURL(selectedImage);$('imagehint').textContent=selectedImage.name;
 });
-function preview(src){$('imagepreview').innerHTML=src?`<img src="${src}" alt="Preview">`:'ছবির Preview';}
+function preview(src){$('imagepreview').innerHTML=src?`<img src="${esc(src)}" alt="Preview">`:'ছবির Preview';}
 async function uploadImage(file){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),imageRef=ref(storage,`products/${auth.currentUser.uid}/${Date.now()}-${safe}`);await uploadBytes(imageRef,file,{contentType:file.type});return getDownloadURL(imageRef);}
-function resetForm(){$('productform').reset();editingId=null;currentImageUrl='';selectedImage=null;$('formtitle').textContent='পণ্য যোগ করুন';$('saveproductbtn').textContent='Save Product';$('cancelEditBtn').classList.add('hide');$('imagehint').textContent='ছবি নির্বাচন করুন (সর্বোচ্চ ৫ MB)';preview('');}
+function resetForm(){$('productform').reset();$('pimageurl').value='';editingId=null;currentImageUrl='';selectedImage=null;$('formtitle').textContent='পণ্য যোগ করুন';$('saveproductbtn').textContent='Save Product';$('cancelEditBtn').classList.add('hide');$('imagehint').textContent='Image URL দিন অথবা ছবি নির্বাচন করুন (সর্বোচ্চ ৫ MB)';preview('');}
 window.cancelEdit=resetForm;
 
 $('productform').addEventListener('submit',async e=>{
   e.preventDefault();if(!admin)return alert('প্রথমে Admin Login করুন');
   const mrp=Number($('pmrp').value),discount=Math.max(0,Math.min(100,Number($('pdiscount').value||0)));
   if(!Number.isFinite(mrp)||mrp<=0)return alert('সঠিক MRP লিখুন');
-  const payload={name:$('pname').value.trim(),category:$('pcat').value.trim(),mrp,discount,price:Number((mrp*(1-discount/100)).toFixed(2)),stock:Number($('pstock').value||0),image:currentImageUrl};
+  const typedUrl=$('pimageurl').value.trim();
+  const payload={name:$('pname').value.trim(),category:$('pcat').value.trim(),mrp,discount,price:Number((mrp*(1-discount/100)).toFixed(2)),stock:Number($('pstock').value||0),image:typedUrl||currentImageUrl||''};
   const btn=$('saveproductbtn');btn.disabled=true;
   try{
     if(selectedImage){$('uploadstatus').textContent='ছবি Firebase Storage-এ আপলোড হচ্ছে...';payload.image=await uploadImage(selectedImage);}
@@ -495,7 +518,7 @@ $('productform').addEventListener('submit',async e=>{
 
 function renderAdminProducts(){
   if(!admin)return;
-  $('adminproducts').innerHTML=productsData.map(p=>`<div class="admin-item"><span><b>${esc(p.name)}</b> · MRP ৳${p.mrp??p.price} · ছাড় ${p.discount??0}% · বিক্রয়মূল্য ৳${p.price} · Stock ${p.stock??0}</span><span><button class="btn sm" onclick="editProduct('${p.id}')">Edit</button> <button class="btn sm red" onclick="deleteProduct('${p.id}')">Delete</button></span></div>`).join('')||'কোনো পণ্য নেই';
+  $('adminproducts').innerHTML=productsData.map(p=>`<div class="admin-item"><span><b>${esc(p.name)}</b> · MRP ৳${p.mrp??p.price} · ছাড় ${p.discount??0}% · বিক্রয়মূল্য ৳${p.price} · Stock ${p.stock??0}${p.image?` · <small style="color:#475569">URL: ${esc(p.image)}</small>`:''}</span><span><button class="btn sm" onclick="editProduct('${p.id}')">Edit</button> <button class="btn sm red" onclick="deleteProduct('${p.id}')">Delete</button></span></div>`).join('')||'কোনো পণ্য নেই';
 }
 
 window.editProduct=id=>{
@@ -506,9 +529,10 @@ window.editProduct=id=>{
   $('pmrp').value=p.mrp??p.price??'';
   $('pdiscount').value=p.discount??0;
   $('pstock').value=p.stock??0;
+  $('pimageurl').value=p.image||'';
   $('pimage').value='';
   preview(currentImageUrl);
-  $('imagehint').textContent=currentImageUrl?'বর্তমান ছবি আছে; নতুন ছবি দিলে বদলে যাবে':'নতুন ছবি নির্বাচন করুন';
+  $('imagehint').textContent=currentImageUrl?'বর্তমান ছবি/URL আছে; নতুন URL বা ছবি দিলে বদলে যাবে':'Image URL দিন বা নতুন ছবি নির্বাচন করুন';
   $('formtitle').textContent='পণ্য পরিবর্তন করুন';
   $('saveproductbtn').textContent='Update Product';
   $('cancelEditBtn').classList.remove('hide');
@@ -535,10 +559,21 @@ window.setOrderTab=(tab)=>{
 
 function renderAdminOrders(){
   const counts={Pending:0,Confirmed:0,Delivered:0,Cancelled:0};
+  let deliveredTotal=0;
+
   ordersData.forEach(o=>{
     const st=o.status||'Pending';
     if(counts[st]!==undefined)counts[st]++;
+    if(st==='Delivered'){
+      const amt=Number(o.total ?? (o.items||[]).reduce((s,x)=>s+Number(x.price||0)*Number(x.qty||0),0) ?? 0);
+      deliveredTotal+=amt;
+    }
   });
+
+  if($('deliveredTotalAmount')){
+    $('deliveredTotalAmount').textContent=`৳${deliveredTotal.toFixed(0)}`;
+  }
+
   ['Pending','Confirmed','Delivered','Cancelled'].forEach(st=>{
     const el=$('count'+st);
     if(el)el.textContent=counts[st];
