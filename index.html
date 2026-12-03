@@ -60,3 +60,13 @@ window.deleteProduct=async id=>{if(confirm('পণ্যটি মুছে ফ�
 async function loadOrders(){onSnapshot(query(collection(db,'orders'),orderBy('createdAt','desc')),s=>{$('orders').innerHTML=s.docs.map(d=>{let o=d.data();return `<div class="admin-item"><span><b>${escapeHtml(o.customer||'')}</b> · ${escapeHtml(o.phone||'')} · ৳${o.total}<br>${escapeHtml(o.address||'')}<br>${(o.items||[]).map(x=>escapeHtml(x.name)+'×'+x.qty).join(', ')}</span></div>`}).join('')})}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 </script></body></html>
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyA93x9A5F7Eiv6HIH0T7ygDnk2qag-nawM",
+  authDomain: "meghna-drug-house.firebaseapp.com",
+  projectId: "meghna-drug-house",
+  storageBucket: "meghna-drug-house.firebasestorage.app",
+  messagingSenderId: "148434652167",
+  appId: "1:148434652167:web:b279247c7aec5083a82ea2",
+  measurementId: "G-YCLWYENWVY"
+};
