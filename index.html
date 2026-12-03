@@ -94,6 +94,12 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
       <div id="adminproducts"></div>
 
       <h3>Orders</h3>
+      <div class="row" style="justify-content:flex-start;gap:8px;margin-bottom:12px">
+        <button id="tabPending" class="btn sm" onclick="setOrderTab('Pending')">Pending (<span id="countPending">0</span>)</button>
+        <button id="tabConfirmed" class="btn sm alt" style="border:1px solid #cbd5e1" onclick="setOrderTab('Confirmed')">Confirmed (<span id="countConfirmed">0</span>)</button>
+        <button id="tabDelivered" class="btn sm alt" style="border:1px solid #cbd5e1" onclick="setOrderTab('Delivered')">Delivered (<span id="countDelivered">0</span>)</button>
+        <button id="tabCancelled" class="btn sm alt" style="border:1px solid #cbd5e1" onclick="setOrderTab('Cancelled')">Cancelled (<span id="countCancelled">0</span>)</button>
+      </div>
       <div id="orders"></div>
     </div>
   </section>
@@ -187,6 +193,7 @@ const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app),s
 let productsData=[],ordersData=[],cart=JSON.parse(localStorage.getItem('mdh_cart')||'[]');
 let admin=false,currentCustomer=null,isRegisterMode=false;
 let editingId=null,currentImageUrl='',selectedImage=null,activeAdminOrderId=null,custOrdersUnsub=null;
+let activeOrderTab='Pending';
 
 const $=id=>document.getElementById(id);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -502,30 +509,61 @@ window.editProduct=id=>{
 
 window.deleteProduct=async id=>{if(confirm('পণ্যটি মুছে ফেলবেন?'))await deleteDoc(doc(db,'products',id));};
 
+window.setOrderTab=(tab)=>{
+  activeOrderTab=tab;
+  ['Pending','Confirmed','Delivered','Cancelled'].forEach(st=>{
+    const btn=$('tab'+st);
+    if(!btn)return;
+    if(st===tab){
+      btn.classList.remove('alt');
+      btn.style.border='';
+    }else{
+      btn.classList.add('alt');
+      btn.style.border='1px solid #cbd5e1';
+    }
+  });
+  renderAdminOrders();
+};
+
+function renderAdminOrders(){
+  const counts={Pending:0,Confirmed:0,Delivered:0,Cancelled:0};
+  ordersData.forEach(o=>{
+    const st=o.status||'Pending';
+    if(counts[st]!==undefined)counts[st]++;
+  });
+  ['Pending','Confirmed','Delivered','Cancelled'].forEach(st=>{
+    const el=$('count'+st);
+    if(el)el.textContent=counts[st];
+  });
+
+  const filtered=ordersData.filter(o=>(o.status||'Pending')===activeOrderTab);
+  $('orders').innerHTML=filtered.map(o=>{
+    const st=o.status||'Pending';
+    return `<div class="admin-item">
+      <div>
+        <b>${esc(o.invoiceNo||'')}</b> <span class="badge ${esc(st)}">${esc(st)}</span> · <small>Customer ID: <b>${esc(o.customerId||'GUEST')}</b></small><br>
+        <b>${esc(o.customer||'')}</b> · ${esc(o.phone||'')} · <b>৳${o.total}</b> (COD)<br>
+        <small>${esc(o.address||'')}</small><br>
+        <small>${(o.items||[]).map(x=>esc(x.name)+' × '+x.qty).join(', ')}</small>
+      </div>
+      <div class="row" style="margin:0;gap:6px">
+        <select onchange="updateOrderStatus('${o.id}',this.value)" style="padding:6px;width:auto">
+          <option value="Pending" ${st==='Pending'?'selected':''}>Pending</option>
+          <option value="Confirmed" ${st==='Confirmed'?'selected':''}>Confirmed</option>
+          <option value="Delivered" ${st==='Delivered'?'selected':''}>Delivered</option>
+          <option value="Cancelled" ${st==='Cancelled'?'selected':''}>Cancelled</option>
+        </select>
+        <button class="btn sm" onclick="openAdminOrderEditor('${o.id}')">Edit Items</button>
+        <button class="btn sm dark" onclick="viewInvoiceById('${o.id}')">Invoice</button>
+      </div>
+    </div>`;
+  }).join('')||`<p style="color:#64748b">${activeOrderTab} অবস্থায় কোনো অর্ডার নেই।</p>`;
+}
+
 function loadOrders(){
   onSnapshot(query(collection(db,'orders'),orderBy('createdAt','desc')),snap=>{
     ordersData=snap.docs.map(d=>({id:d.id,...d.data()}));
-    $('orders').innerHTML=ordersData.map(o=>{
-      const st=o.status||'Pending';
-      return `<div class="admin-item">
-        <div>
-          <b>${esc(o.invoiceNo||'')}</b> <span class="badge ${esc(st)}">${esc(st)}</span> · <small>Customer ID: <b>${esc(o.customerId||'GUEST')}</b></small><br>
-          <b>${esc(o.customer||'')}</b> · ${esc(o.phone||'')} · <b>৳${o.total}</b> (COD)<br>
-          <small>${esc(o.address||'')}</small><br>
-          <small>${(o.items||[]).map(x=>esc(x.name)+' × '+x.qty).join(', ')}</small>
-        </div>
-        <div class="row" style="margin:0;gap:6px">
-          <select onchange="updateOrderStatus('${o.id}',this.value)" style="padding:6px;width:auto">
-            <option value="Pending" ${st==='Pending'?'selected':''}>Pending</option>
-            <option value="Confirmed" ${st==='Confirmed'?'selected':''}>Confirmed</option>
-            <option value="Delivered" ${st==='Delivered'?'selected':''}>Delivered</option>
-            <option value="Cancelled" ${st==='Cancelled'?'selected':''}>Cancelled</option>
-          </select>
-          <button class="btn sm" onclick="openAdminOrderEditor('${o.id}')">Edit Items</button>
-          <button class="btn sm dark" onclick="viewInvoiceById('${o.id}')">Invoice</button>
-        </div>
-      </div>`;
-    }).join('')||'এখনও কোনো অর্ডার নেই';
+    renderAdminOrders();
 
     if(activeAdminOrderId && !$('adminOrderEditor').classList.contains('hide')){
       renderAdminOrderEditor(activeAdminOrderId);
