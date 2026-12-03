@@ -15,7 +15,7 @@ header h1{margin:0;font-size:1.3rem}header small,.muted{color:#b8c8dc}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}.category{grid-column:1/-1;margin:15px 0}.category h2{border-left:5px solid var(--orange);padding-left:12px}
 .card{background:var(--navy2);border:1px solid var(--border);border-radius:16px;overflow:hidden;padding-bottom:14px;position:relative}.photo{height:180px;background:white;display:flex;align-items:center;justify-content:center;padding:8px}.photo img{width:100%;height:100%;object-fit:contain}.card h3{padding:0 12px;min-height:42px;font-size:.95rem}.buy{display:flex;align-items:center;justify-content:space-between;padding:0 12px}.price{font-size:1.15rem;font-weight:800}.old{text-decoration:line-through;color:#b8c8dc;font-size:.85rem}.plus{border:0;border-radius:50%;width:42px;height:42px;background:var(--orange);color:white;font-size:1.6rem;cursor:pointer}
 .panel,dialog{background:white;color:#172033;border:0;border-radius:15px;padding:18px}.panel{margin:18px 0}dialog{width:min(680px,94%);max-height:90vh;overflow:auto}dialog::backdrop{background:#0009}
-input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;color:#172033}.row input,.row select{flex:1;min-width:150px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.image-picker{display:flex;flex-direction:column;gap:8px}.preview{width:120px;height:120px;border:1px dashed #94a3b8;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#64748b;background:#f8fafc}.preview img{width:100%;height:100%;object-fit:contain}.admin-item{padding:12px 0;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;color:#172033}.hide{display:none!important}.empty{grid-column:1/-1;text-align:center;padding:25px;background:var(--navy2);border-radius:12px}.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--navy2);display:flex;justify-content:space-around;padding:10px;z-index:5;border-top:1px solid var(--border)}.bottom button{border:0;background:none;color:white;font-size:1rem;cursor:pointer}.bottom small{display:block;font-size:.7rem}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;color:#172033}.row input,.row select{flex:1;min-width:150px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.image-picker{display:flex;flex-direction:column;gap:8px}.preview{width:120px;height:120px;border:1px dashed #94a3b8;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#64748b;background:#f8fafc}.preview img{width:100%;height:120px;object-fit:contain}.admin-item{padding:12px 0;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;color:#172033}.hide{display:none!important}.empty{grid-column:1/-1;text-align:center;padding:25px;background:var(--navy2);border-radius:12px}.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--navy2);display:flex;justify-content:space-around;padding:10px;z-index:5;border-top:1px solid var(--border)}.bottom button{border:0;background:none;color:white;font-size:1rem;cursor:pointer}.bottom small{display:block;font-size:.7rem}
 .badge{display:inline-block;padding:3px 9px;border-radius:12px;font-size:.78rem;font-weight:700;background:#e2e8f0;color:#1e293b}
 .badge.Pending{background:#fef3c7;color:#92400e}.badge.Confirmed{background:#dbeafe;color:#1e40af}.badge.Delivered{background:#d1fae5;color:#065f46}.badge.Cancelled{background:#fee2e2;color:#991b1b}
 .box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:10px 0}
@@ -50,7 +50,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
       <div class="row">
         <input id="email" type="email" placeholder="Admin email">
         <input id="password" type="password" placeholder="Password">
-        <button class="btn" onclick="loginAdmin()">Login</button>
+        <button id="adminLoginBtn" class="btn" onclick="loginAdmin()">Login</button>
       </div>
       <p id="loginmsg" style="color:#dc2626"></p>
     </div>
@@ -101,7 +101,6 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
 
 <!-- CUSTOMER ACCOUNT & ORDER HISTORY DIALOG -->
 <dialog id="customerdialog">
-  <!-- Auth View (Login / Register) -->
   <div id="custAuthView">
     <div class="row">
       <h2 id="custAuthTitle" style="margin:0">Customer Login</h2>
@@ -122,7 +121,6 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
     </div>
   </div>
 
-  <!-- Dashboard View (Logged-in Customer) -->
   <div id="custDashView" class="hide">
     <div class="row">
       <div>
@@ -179,30 +177,471 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
 
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import{getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,setDoc,getDoc,getDocs,onSnapshot,query,where,orderBy}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import{getFirestore,collection,addDoc,updateDoc,deleteDoc,doc,setDoc,getDoc,onSnapshot,query,where,orderBy}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import{getStorage,ref,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
 const firebaseConfig={apiKey:"AIzaSyA93x9A5F7Eiv6HIH0T7ygDnk2qag-nawM",authDomain:"meghna-drug-house.firebaseapp.com",projectId:"meghna-drug-house",storageBucket:"meghna-drug-house.firebasestorage.app",messagingSenderId:"148434652167",appId:"1:148434652167:web:b279247c7aec5083a82ea2",measurementId:"G-YCLWYENWVY"};
 const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app),storage=getStorage(app);
 
-// আপনার Admin ইমেইল এখানে সেট করতে পারেন (যাতে কাস্টমার ও এডমিন আলাদা থাকে)
-const ADMIN_EMAIL = "admin@meghnadrughouse.com"; // অথবা আপনার নির্দিষ্ট এডমিন ইমেইল
-
 let productsData=[],ordersData=[],cart=JSON.parse(localStorage.getItem('mdh_cart')||'[]');
 let isAdmin=false,currentCustomer=null,isRegisterMode=false;
-let editingId=null,currentImageUrl='',selectedImage=null,activeAdminOrderId=null,custOrdersUnsub=null;
+let editingId=null,currentImageUrl='',selectedImage=null,activeAdminOrderId=null,custOrdersUnsub=null,adminOrdersUnsub=null;
 
 const $=id=>document.getElementById(id);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-// Generate Unique Customer ID: MDH-C-XXXXXX
 function generateCustomerId(){
   const num=Math.floor(100000+Math.random()*900000);
-  return `MDH-C-${num}`; }  // Load Products onSnapshot(collection(db,'products'),snap=>{ productsData=snap.docs.map(d=>({id:d.id,...d.data()})); renderProducts(); if(isAdmin)renderAdminProducts(); },err=>console.error('Products load error:',err));  // Auth State Observer (Handles both Admin & Customer) onAuthStateChanged(auth,async user=>{ if(!user){ isAdmin=false; currentCustomer=null; $('login').classList.remove('hide'); $('admininside').classList.add('hide'); $('custNavBtn').textContent='👤 Account'; $('custAuthView').classList.remove('hide'); $('custDashView').classList.add('hide'); if(custOrdersUnsub){custOrdersUnsub();custOrdersUnsub=null;} return; }  // Check if user has a customer profile in Firestore const custRef=doc(db,'customers',user.uid); const custSnap=await getDoc(custRef);  if(custSnap.exists()){ // Logged in as Customer currentCustomer={uid:user.uid,...custSnap.data()}; isAdmin=false; $('custNavBtn').textContent=`👤 ${currentCustomer.customerId}`;
+  return `MDH-C-${num}`;
+}
+
+function syncAdminUI(){
+  $('login').classList.toggle('hide',isAdmin);
+  $('admininside').classList.toggle('hide',!isAdmin);
+  if(isAdmin){
+    renderAdminProducts();
+    loadOrders();
+  }
+}
+
+// Load Products
+onSnapshot(collection(db,'products'),snap=>{
+  productsData=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderProducts();
+  if(isAdmin)renderAdminProducts();
+},err=>console.error('Products load error:',err));
+
+// Auth State Observer
+onAuthStateChanged(auth,async user=>{
+  if(!user){
+    isAdmin=false;
+    currentCustomer=null;
+    $('custNavBtn').textContent='👤 Account';
+    $('custAuthView').classList.remove('hide');
+    $('custDashView').classList.add('hide');
+    if(custOrdersUnsub){custOrdersUnsub();custOrdersUnsub=null;}
+    if(adminOrdersUnsub){adminOrdersUnsub();adminOrdersUnsub=null;}
+    syncAdminUI();
+    return;
+  }
+
+  let custSnap=null;
+  try{
+    custSnap=await getDoc(doc(db,'customers',user.uid));
+  }catch(e){
+    console.warn('Customer profile check skipped:',e.message);
+  }
+
+  if(custSnap && custSnap.exists()){
+    currentCustomer={uid:user.uid,...custSnap.data()};
+    isAdmin=false;
+    $('custNavBtn').textContent=`👤 ${currentCustomer.customerId}`;
     $('custAuthView').classList.add('hide');
     $('custDashView').classList.remove('hide');
     $('dashCustName').textContent=currentCustomer.name||'Customer';
-    $('dashCustId').textContent=`ID: ${currentCustomer.customerId}`; $('dashCustInfo').textContent=`📞 ${currentCustomer
+    $('dashCustId').textContent=`ID: ${currentCustomer.customerId}`;
+    $('dashCustInfo').textContent=`📞 ${currentCustomer.phone||''} | 📍 ${currentCustomer.address||''}`;
+    listenCustomerOrders(currentCustomer.customerId);
+    syncAdminUI();
+  }else{
+    currentCustomer=null;
+    isAdmin=true;
+    syncAdminUI();
+  }
+});
 
-   
+// ================= CUSTOMER AUTH & ORDERS =================
+window.openCustomerModal=()=>{$('custAuthMsg').textContent='';$('customerdialog').showModal();};
+
+window.toggleCustAuthMode=()=>{
+  isRegisterMode=!isRegisterMode;
+  $('custAuthTitle').textContent=isRegisterMode?'Customer Registration':'Customer Login';
+  $('toggleAuthBtn').textContent=isRegisterMode?'আগে একাউন্ট আছে? Login':'নতুন একাউন্ট খুলুন';
+  $('custAuthSubmitBtn').textContent=isRegisterMode?'Register':'Login';
+  $('regOnlyFields').classList.toggle('hide',!isRegisterMode);
+  $('custAuthMsg').textContent='';
+};
+
+window.handleCustomerAuth=async()=>{
+  const email=$('custEmail').value.trim(),pass=$('custPass').value;
+  $('custAuthMsg').textContent='';
+  if(!email||!pass)return $('custAuthMsg').textContent='ইমেইল ও পাসওয়ার্ড দিন।';
+
+  try{
+    if(isRegisterMode){
+      const name=$('regName').value.trim(),phone=$('regPhone').value.trim(),address=$('regAddress').value.trim();
+      if(!name||!phone||!address)return $('custAuthMsg').textContent='নাম, ফোন ও ঠিকানা পূরণ করুন।';
+      const cred=await createUserWithEmailAndPassword(auth,email,pass);
+      const customerId=generateCustomerId();
+      await setDoc(doc(db,'customers',cred.user.uid),{
+        customerId,name,phone,address,email,createdAt:new Date().toISOString()
+      });
+    }else{
+      await signInWithEmailAndPassword(auth,email,pass);
+    }
+  }catch(e){
+    $('custAuthMsg').textContent=e.message;
+  }
+};
+
+window.logoutCustomer=()=>signOut(auth);
+
+function listenCustomerOrders(customerId){
+  if(custOrdersUnsub)custOrdersUnsub();
+  const q=query(collection(db,'orders'),where('customerId','==',customerId));
+  custOrdersUnsub=onSnapshot(q,snap=>{
+    const list=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+    if(!list.length){
+      $('custOrdersList').innerHTML='<p class="muted" style="color:#64748b">আপনি এখনও কোনো অর্ডার করেননি।</p>';
+      return;
+    }
+    $('custOrdersList').innerHTML=list.map(o=>{
+      const status=o.status||'Pending';
+      const canDelete=(status==='Pending');
+      return `
+      <div class="box">
+        <div class="row">
+          <b>Invoice: ${esc(o.invoiceNo)}</b>
+          <span class="badge ${esc(status)}">${esc(status)}</span>
+        </div>
+        <small style="color:#64748b">তারিখ: ${new Date(o.createdAt).toLocaleString('en-GB')} | Payment: Cash on Delivery</small>
+        <div style="margin:8px 0;font-size:.9rem">
+          ${(o.items||[]).map(x=>`• ${esc(x.name)} (৳${x.price} × ${x.qty}) = ৳${x.price*x.qty}`).join('<br>')}
+        </div>
+        <div class="row">
+          <b>মোট: ৳${o.total}</b>
+          <div>
+            <button class="btn sm alt" style="border:1px solid #cbd5e1" onclick="viewInvoiceById('${o.id}')">Invoice</button>
+            ${canDelete?`<button class="btn sm red" onclick="deletePendingOrder('${o.id}')">Delete Order</button>`:''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  });
+}
+
+window.deletePendingOrder=async(orderDocId)=>{
+  if(!confirm('আপনি কি নিশ্চিতভাবে এই Pending অর্ডারটি মুছে ফেলতে চান?'))return;
+  try{
+    const snap=await getDoc(doc(db,'orders',orderDocId));
+    if(!snap.exists())return alert('অর্ডার পাওয়া যায়নি।');
+    if(snap.data().status!=='Pending'){
+      return alert('দুঃখিত! অর্ডারটি ইতিমধ্যে Confirm হয়ে গেছে, তাই এটি আর Delete করা যাবে না।');
+    }
+    await deleteDoc(doc(db,'orders',orderDocId));
+    alert('Pending অর্ডারটি মুছে ফেলা হয়েছে।');
+  }catch(e){
+    alert('ত্রুটি: '+e.message);
+  }
+};
+
+// ================= PRODUCTS & CART =================
+window.renderProducts=()=>{
+  const term=$('search').value.trim().toLowerCase();
+  const filtered=productsData.filter(p=>(p.name||'').toLowerCase().includes(term)||(p.category||'').toLowerCase().includes(term));
+  if(!filtered.length){$('products').innerHTML='<p class="empty">এখনও পণ্য যোগ করা হয়নি।</p>';return;}
+  const groups=new Map();
+  filtered.forEach(p=>{const c=(p.category||'অন্যান্য').trim()||'অন্যান্য';if(!groups.has(c))groups.set(c,[]);groups.get(c).push(p);});
+  $('products').innerHTML=[...groups].map(([cat,items])=>`
+    <section class="category">
+      <h2>${esc(cat)} <small>${items.length} পণ্য</small></h2>
+      <div class="grid">${items.map(p=>{
+        const mrp=Number(p.mrp??p.price??0),price=Number(p.price??mrp),discount=Number(p.discount||0);
+        return `<article class="card">
+          ${discount?`<div style="position:absolute;background:#ff7900;padding:5px 9px;border-radius:0 0 8px 0;font-weight:700;font-size:.8rem">-${discount}%</div>`:''}
+          <div class="photo">${p.image?`<img loading="lazy" src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.style.display='none';this.parentElement.insertAdjacentText('beforeend','💊')">`:'<span style="font-size:2.5rem">💊</span>'}</div>
+          <h3>${esc(p.name)}</h3>
+          <div class="buy">
+            <div><span class="price">৳${price.toFixed(0)}</span>${discount?`<br><span class="old">৳${mrp.toFixed(0)}</span>`:''}</div>
+            <button class="plus" ${Number(p.stock)===0?'disabled':''} onclick="addCart('${p.id}')">+</button>
+          </div>
+        </article>`;
+      }).join('')}</div>
+    </section>`).join('');
+};
+
+function saveCart(){localStorage.setItem('mdh_cart',JSON.stringify(cart));$('cartcount').textContent=cart.reduce((s,x)=>s+x.qty,0);}
+saveCart();
+
+window.addCart=id=>{
+  const p=productsData.find(x=>x.id===id);if(!p)return;
+  const x=cart.find(x=>x.id===id);
+  if(x)x.qty++;else cart.push({id,name:p.name,price:Number(p.price??p.mrp??0),qty:1});
+  saveCart();
+};
+
+window.openCart=()=>{
+  $('cartlist').innerHTML=cart.map(x=>`<div class="row" style="padding:8px 0;border-bottom:1px solid #ddd"><span>${esc(x.name)} — ৳${x.price} × ${x.qty}</span><button class="btn sm red" onclick="removeCart('${x.id}')">−</button></div>`).join('')||'কার্ট খালি';
+  $('total').textContent='মোট: ৳'+cart.reduce((s,x)=>s+x.price*x.qty,0);
+  $('ordermsg').textContent='';
+  if(currentCustomer){
+    $('cartCustBadge').textContent=`(${currentCustomer.customerId})`;
+    if(!$('custname').value)$('custname').value=currentCustomer.name||'';
+    if(!$('custphone').value)$('custphone').value=currentCustomer.phone||'';
+    if(!$('custaddress').value)$('custaddress').value=currentCustomer.address||'';
+  }else{
+    $('cartCustBadge').textContent='(Guest — একাউন্ট থাকলে Login করুন)';
+  }
+  $('cartdialog').showModal();
+};
+
+window.removeCart=id=>{const x=cart.find(x=>x.id===id);if(x)x.qty--;cart=cart.filter(x=>x.qty>0);saveCart();openCart();};
+
+window.submitOrder=async()=>{
+  if(!cart.length)return alert('কার্ট খালি');
+  const customer=$('custname').value.trim(),phone=$('custphone').value.trim(),address=$('custaddress').value.trim();
+  if(!customer||!phone||!address)return alert('নাম, ফোন ও ঠিকানা পূরণ করুন');
+
+  const order={
+    invoiceNo:'MDH-'+Date.now().toString().slice(-8),
+    customerId:currentCustomer?currentCustomer.customerId:'GUEST',
+    customerUid:currentCustomer?currentCustomer.uid:null,
+    customer,phone,address,
+    paymentMethod:'Cash on Delivery',
+    items:[...cart],
+    total:cart.reduce((s,x)=>s+x.price*x.qty,0),
+    createdAt:new Date().toISOString(),
+    status:'Pending'
+  };
+
+  try{
+    await addDoc(collection(db,'orders'),order);
+    cart=[];saveCart();
+    renderInvoiceHTML(order);
+    $('cartdialog').close();
+    $('invoicedialog').showModal();
+  }catch(e){
+    alert('অর্ডার পাঠানো যায়নি: '+e.message);
+  }
+};
+
+function renderInvoiceHTML(o){
+  $('invoiceContent').innerHTML=`
+    <h2 style="margin-bottom:4px">MEGHNA DRUG HOUSE</h2>
+    <p style="margin-top:0">
+      <b>INVOICE NO:</b> ${esc(o.invoiceNo)}<br>
+      <b>CUSTOMER ID:</b> ${esc(o.customerId||'GUEST')}<br>
+      <b>DATE:</b> ${new Date(o.createdAt||Date.now()).toLocaleString('en-GB')}<br>
+      <b>STATUS:</b> ${esc(o.status||'Pending')} | <b>PAYMENT:</b> ${esc(o.paymentMethod||'Cash on Delivery')}
+    </p>
+    <p><b>Customer:</b> ${esc(o.customer)}<br><b>Phone:</b> ${esc(o.phone)}<br><b>Address:</b> ${esc(o.address)}</p>
+    <table border="1" cellpadding="7" cellspacing="0" width="100%" style="border-collapse:collapse">
+      <tr style="background:#f1f5f9"><th>Item</th><th>Price</th><th>Qty</th><th>Total</th></tr>
+      ${(o.items||[]).map(x=>`<tr><td>${esc(x.name)}</td><td>৳${x.price}</td><td>${x.qty}</td><td>৳${x.price*x.qty}</td></tr>`).join('')}
+      <tr><th colspan="3" style="text-align:right">Grand Total</th><th>BDT ${o.total}</th></tr>
+    </table>
+    <p style="font-size:.9rem;color:#475569">Thank you for shopping with Meghna Drug House.</p>`;
+}
+
+window.viewInvoiceById=async(docId)=>{
+  const snap=await getDoc(doc(db,'orders',docId));
+  if(!snap.exists())return alert('Invoice পাওয়া যায়নি');
+  renderInvoiceHTML(snap.data());
+  $('invoicedialog').showModal();
+};
+
+window.printInvoice=()=>{
+  const w=window.open('','_blank');if(!w)return alert('Pop-up allow করুন');
+  w.document.write('<html><head><title>Invoice</title></head><body>'+$('invoiceContent').innerHTML+'</body></html>');
+  w.document.close();w.print();
+};
+
+// ================= ADMIN PANEL & ORDER MANAGEMENT =================
+window.showAdmin=()=>{
+  $('admin').classList.toggle('hide');
+  if(!$('admin').classList.contains('hide')){
+    syncAdminUI();
+    $('admin').scrollIntoView({behavior:'smooth'});
+  }
+};
+
+window.loginAdmin=async()=>{
+  const email=$('email').value.trim(),password=$('password').value;
+  $('loginmsg').textContent='';
+  if(!email||!password)return $('loginmsg').textContent='Admin email ও password দিন।';
+  const btn=$('adminLoginBtn');
+  btn.disabled=true;
+  try{
+    const cred=await signInWithEmailAndPassword(auth,email,password);
+    isAdmin=true;
+    currentCustomer=null;
+    syncAdminUI();
+  }catch(e){
+    $('loginmsg').textContent=e.message;
+  }finally{
+    btn.disabled=false;
+  }
+};
+
+window.logoutAdmin=async()=>{
+  isAdmin=false;
+  await signOut(auth);
+  syncAdminUI();
+};
+
+// Image Upload & Product CRUD
+$('pimage').addEventListener('change',e=>{
+  selectedImage=e.target.files?.[0]||null;
+  if(!selectedImage){preview(currentImageUrl);return;}
+  if(!selectedImage.type.startsWith('image/')){alert('শুধু image file নির্বাচন করুন');e.target.value='';selectedImage=null;return;}
+  if(selectedImage.size>5*1024*1024){alert('ছবির সাইজ ৫ MB-এর কম রাখুন');e.target.value='';selectedImage=null;return;}
+  const r=new FileReader();r.onload=()=>preview(r.result);r.readAsDataURL(selectedImage);$('imagehint').textContent=selectedImage.name;
+});
+function preview(src){$('imagepreview').innerHTML=src?`<img src="${src}" alt="Preview">`:'ছবির Preview';}
+async function uploadImage(file){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),imageRef=ref(storage,`products/${auth.currentUser.uid}/${Date.now()}-${safe}`);await uploadBytes(imageRef,file,{contentType:file.type});return getDownloadURL(imageRef);}
+function resetForm(){$('productform').reset();editingId=null;currentImageUrl='';selectedImage=null;$('formtitle').textContent='পণ্য যোগ করুন';$('saveproductbtn').textContent='Save Product';$('cancelEditBtn').classList.add('hide');$('imagehint').textContent='ছবি নির্বাচন করুন (সর্বোচ্চ ৫ MB)';preview('');}
+window.cancelEdit=resetForm;
+
+$('productform').addEventListener('submit',async e=>{
+  e.preventDefault();if(!isAdmin)return alert('প্রথমে Admin Login করুন');
+  const mrp=Number($('pmrp').value),discount=Math.max(0,Math.min(100,Number($('pdiscount').value||0)));
+  if(!Number.isFinite(mrp)||mrp<=0)return alert('সঠিক MRP লিখুন');
+  const payload={name:$('pname').value.trim(),category:$('pcat').value.trim(),mrp,discount,price:Number((mrp*(1-discount/100)).toFixed(2)),stock:Number($('pstock').value||0),image:currentImageUrl};
+  const btn=$('saveproductbtn');btn.disabled=true;
+  try{
+    if(selectedImage){$('uploadstatus').textContent='ছবি Firebase Storage-এ আপলোড হচ্ছে...';payload.image=await uploadImage(selectedImage);}
+    $('uploadstatus').textContent='পণ্য সংরক্ষণ হচ্ছে...';
+    if(editingId)await updateDoc(doc(db,'products',editingId),payload);
+    else await addDoc(collection(db,'products'),payload);
+    resetForm();$('uploadstatus').textContent='পণ্য সফলভাবে সংরক্ষণ হয়েছে।';
+  }catch(err){console.error(err);alert('সংরক্ষণ হয়নি: '+err.message);}finally{btn.disabled=false;}
+});
+
+function renderAdminProducts(){
+  if(!isAdmin)return;
+  $('adminproducts').innerHTML=productsData.map(p=>`<div class="admin-item"><span><b>${esc(p.name)}</b> · MRP ৳${p.mrp??p.price} · ছাড় ${p.discount??0}% · বিক্রয়মূল্য ৳${p.price} · Stock ${p.stock??0}</span><span><button class="btn sm" onclick="editProduct('${p.id}')">Edit</button> <button class="btn sm red" onclick="deleteProduct('${p.id}')">Delete</button></span></div>`).join('')||'কোনো পণ্য নেই';
+}
+window.editProduct=id=>{
+  const p=productsData.find(x=>x.id===id);if(!p)return;
+  editingId=id;currentImageUrl=p.image||'';selectedImage=null;$('pname').value=p.name||'';$('pcat').value=p.category||'';$('pmrp').value=p.mrp??p.price??'';$('pdiscount').value=p.discount??0;$('pstock').value=p.stock??0;$('pimage').value='';preview(currentImageUrl);$('imagehint').textContent=currentImageUrl?'বর্তমান ছবি আছে; নতুন ছবি দিলে বদলে যাবে':'নতুন ছবি নির্বাচন করুন';$('formtitle').textContent='পণ্য পরিবর্তন করুন';$('saveproductbtn').textContent='Update Product';$('cancelEditBtn').classList.remove('hide');$('productform').scrollIntoView({behavior:'smooth'});
+};
+window.deleteProduct=async id=>{if(confirm('পণ্যটি মুছে ফেলবেন?'))await deleteDoc(doc(db,'products',id));};
+
+// Load All Orders for Admin
+function loadOrders(){
+  if(adminOrdersUnsub)adminOrdersUnsub();
+  adminOrdersUnsub=onSnapshot(query(collection(db,'orders'),orderBy('createdAt','desc')),snap=>{
+    ordersData=snap.docs.map(d=>({id:d.id,...d.data()}));
+    $('orders').innerHTML=ordersData.map(o=>{
+      const st=o.status||'Pending';
+      return `<div class="admin-item">
+        <div>
+          <b>${esc(o.invoiceNo||'')}</b> <span class="badge ${esc(st)}">${esc(st)}</span> · <small>Customer ID: <b>${esc(o.customerId||'GUEST')}</b></small><br>
+          <b>${esc(o.customer||'')}</b> · ${esc(o.phone||'')} · <b>৳${o.total}</b> (COD)<br>
+          <small>${esc(o.address||'')}</small><br>
+          <small style="color:#0f172a">${(o.items||[]).map(x=>esc(x.name)+' × '+x.qty).join(', ')}</small>
+        </div>
+        <div class="row" style="margin:0;gap:6px">
+          <select onchange="updateOrderStatus('${o.id}',this.value)" style="padding:6px;width:auto">
+            <option value="Pending" ${st==='Pending'?'selected':''}>Pending</option>
+            <option value="Confirmed" ${st==='Confirmed'?'selected':''}>Confirmed</option>
+            <option value="Delivered" ${st==='Delivered'?'selected':''}>Delivered</option>
+            <option value="Cancelled" ${st==='Cancelled'?'selected':''}>Cancelled</option>
+          </select>
+          <button class="btn sm" onclick="openAdminOrderEditor('${o.id}')">Edit Items</button>
+          <button class="btn sm dark" onclick="viewInvoiceById('${o.id}')">Invoice</button>
+        </div>
+      </div>`;
+    }).join('')||'এখনও কোনো অর্ডার নেই';
+
+    if(activeAdminOrderId && !$('adminOrderEditor').classList.contains('hide')){
+      renderAdminOrderEditor(activeAdminOrderId);
+    }
+  },e=>console.error('Orders error:',e));
+}
+
+window.updateOrderStatus=async(orderId,newStatus)=>{
+  try{
+    await updateDoc(doc(db,'orders',orderId),{status:newStatus});
+  }catch(e){
+    alert('Status আপডেট হয়নি: '+e.message);
+  }
+};
+
+window.findOrderByInvoice=()=>{
+  const code=$('adminOrderSearchInput').value.trim().toLowerCase();
+  if(!code)return alert('Order ID / Invoice No লিখুন');
+  const found=ordersData.find(o=>(o.invoiceNo||'').toLowerCase()===code || o.id.toLowerCase()===code);
+  if(!found)return alert('এই Order ID দিয়ে কোনো অর্ডার পাওয়া যায়নি।');
+  openAdminOrderEditor(found.id);
+};
+
+window.openAdminOrderEditor=(orderId)=>{
+  activeAdminOrderId=orderId;
+  $('adminOrderEditor').classList.remove('hide');
+  renderAdminOrderEditor(orderId);
+  $('adminOrderEditor').scrollIntoView({behavior:'smooth'});
+};
+
+function renderAdminOrderEditor(orderId){
+  const o=ordersData.find(x=>x.id===orderId);
+  if(!o){$('adminOrderEditor').classList.add('hide');return;}
+
+  const productOptions=productsData.map(p=>`<option value="${p.id}">${esc(p.name)} — ৳${Number(p.price??p.mrp??0)}</option>`).join('');
+
+  $('adminOrderEditor').innerHTML=`
+    <div class="row">
+      <div>
+        <b>অর্ডার এডিট: ${esc(o.invoiceNo)}</b> (Customer ID: ${esc(o.customerId||'GUEST')})<br>
+        <small>${esc(o.customer)} · ${esc(o.phone)}</small>
+      </div>
+      <button class="btn sm dark" onclick="$('adminOrderEditor').classList.add('hide')">বন্ধ করুন</button>
+    </div>
+
+    <div style="margin:10px 0">
+      ${(o.items||[]).map((item,idx)=>`
+        <div class="row" style="padding:6px 0;border-bottom:1px dashed #cbd5e1">
+          <span>${esc(item.name)} — ৳${item.price} × ${item.qty} = <b>৳${item.price*item.qty}</b></span>
+          <button class="btn sm red" onclick="adminRemoveOrderItem('${o.id}',${idx})">Delete Item</button>
+        </div>
+      `).join('')||'<p style="color:#dc2626">অর্ডারে কোনো আইটেম নেই</p>'}
+    </div>
+
+    <p style="font-size:1.05rem;font-weight:800;color:#059669">আপডেটেড Total Amount: ৳${o.total}</p>
+
+    <div class="row" style="background:white;padding:10px;border-radius:8px;border:1px solid #cbd5e1">
+      <select id="adminAddProdSelect">${productOptions}</select>
+      <input id="adminAddProdQty" type="number" min="1" value="1" style="max-width:90px" placeholder="Qty">
+      <button class="btn sm green" onclick="adminAddOrderItem('${o.id}')">+ Add Medicine</button>
+    </div>
+  `;
+}
+
+window.adminAddOrderItem=async(orderId)=>{
+  if(!isAdmin)return;
+  const o=ordersData.find(x=>x.id===orderId);
+  const prodId=$('adminAddProdSelect').value;
+  const qty=Math.max(1,parseInt($('adminAddProdQty').value||'1',10));
+  const prod=productsData.find(p=>p.id===prodId);
+  if(!o||!prod)return;
+
+  const items=[...(o.items||[])];
+  const existing=items.find(x=>x.id===prod.id);
+  const unitPrice=Number(prod.price??prod.mrp??0);
+
+  if(existing){
+    existing.qty+=qty;
+  }else{
+    items.push({id:prod.id,name:prod.name,price:unitPrice,qty});
+  }
+
+  const newTotal=items.reduce((sum,x)=>sum+(Number(x.price)*Number(x.qty)),0);
+  await updateDoc(doc(db,'orders',orderId),{items,total:newTotal});
+};
+
+window.adminRemoveOrderItem=async(orderId,itemIndex)=>{
+  if(!isAdmin)return;
+  const o=ordersData.find(x=>x.id===orderId);
+  if(!o)return;
+
+  const items=[...(o.items||[])];
+  items.splice(itemIndex,1);
+  const newTotal=items.reduce((sum,x)=>sum+(Number(x.price)*Number(x.qty)),0);
+  await updateDoc(doc(db,'orders',orderId),{items,total:newTotal});
+};
+
+renderProducts();
+</script>
+</body>
+</html>
