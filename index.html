@@ -112,11 +112,11 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
 <dialog id="customerdialog">
   <div id="custAuthView">
     <div class="row">
-      <h2 id="custAuthTitle" style="margin:0">Customer Login</h2>
-      <button class="btn sm dark" onclick="toggleCustAuthMode()" id="toggleAuthBtn">নতুন একাউন্ট খুলুন</button>
+      <h2 id="custAuthTitle" style="margin:0">Customer Registration</h2>
+      <button class="btn sm dark" onclick="toggleCustAuthMode()" id="toggleAuthBtn">আগে একাউন্ট আছে? Login</button>
     </div>
     <p style="color:#64748b;font-size:.9rem">রেজিস্ট্রেশন বা লগইন করলে আপনার Unique ID (MDH-C-XXXXXX) এবং সব অর্ডারের ইতিহাস দেখা যাবে।</p>
-    <div id="regOnlyFields" class="hide">
+    <div id="regOnlyFields">
       <input id="regName" placeholder="আপনার পূর্ণ নাম"><br><br>
       <textarea id="regAddress" rows="2" placeholder="ডেলিভারি ঠিকানা"></textarea><br><br>
     </div>
@@ -124,7 +124,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
     <input id="custPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"><br><br>
     <p id="custAuthMsg" style="color:#dc2626;margin:4px 0"></p>
     <div class="row">
-      <button class="btn" id="custAuthSubmitBtn" onclick="handleCustomerAuth()">Login</button>
+      <button class="btn" id="custAuthSubmitBtn" onclick="handleCustomerAuth()">Register</button>
       <button class="btn red" onclick="customerdialog.close()">বন্ধ</button>
     </div>
   </div>
@@ -192,7 +192,7 @@ const firebaseConfig={apiKey:"AIzaSyA93x9A5F7Eiv6HIH0T7ygDnk2qag-nawM",authDomai
 const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
 
 let productsData=[],ordersData=[],cart=JSON.parse(localStorage.getItem('mdh_cart')||'[]');
-let admin=false,currentCustomer=null,isRegisterMode=false;
+let admin=false,currentCustomer=null,isRegisterMode=true;
 let editingId=null,currentImageUrl='',activeAdminOrderId=null,custOrdersUnsub=null;
 let activeOrderTab='Pending';
 
@@ -303,11 +303,25 @@ window.handleCustomerAuth=async()=>{
     if(isRegisterMode){
       const name=$('regName').value.trim(),address=$('regAddress').value.trim();
       if(!name||!address)return $('custAuthMsg').textContent='নাম, মোবাইল নম্বর ও ঠিকানা পূরণ করুন।';
-      const cred=await createUserWithEmailAndPassword(auth,authEmail,pass);
-      const customerId=generateCustomerId();
-      await setDoc(doc(db,'customers',cred.user.uid),{
-        customerId,name,phone:rawPhone,address,createdAt:new Date().toISOString()
-      });
+      try{
+        const cred=await createUserWithEmailAndPassword(auth,authEmail,pass);
+        const customerId=generateCustomerId();
+        await setDoc(doc(db,'customers',cred.user.uid),{
+          customerId,name,phone:rawPhone,address,createdAt:new Date().toISOString()
+        });
+      }catch(regErr){
+        if(regErr.code==='auth/email-already-in-use'){
+          const loginCred=await signInWithEmailAndPassword(auth,authEmail,pass);
+          const existingDoc=await getDoc(doc(db,'customers',loginCred.user.uid));
+          if(!existingDoc.exists()){
+            await setDoc(doc(db,'customers',loginCred.user.uid),{
+              customerId:generateCustomerId(),name,phone:rawPhone,address,createdAt:new Date().toISOString()
+            });
+          }
+        }else{
+          throw regErr;
+        }
+      }
     }else{
       await signInWithEmailAndPassword(auth,authEmail,pass);
     }
@@ -511,7 +525,7 @@ $('productform').addEventListener('submit',async e=>{
   e.preventDefault();if(!admin)return alert('প্রথমে Admin Login করুন');
   const mrp=Number($('pmrp').value),discount=Math.max(0,Math.min(100,Number($('pdiscount').value||0)));
   if(!Number.isFinite(mrp)||mrp<=0)return alert('সঠিক MRP লিখুন');
-  const imageUrl=$('pimageurl').value.trim();
+  const imageUrl=($('pimageurl').value.trim()||currentImageUrl||'').trim();
   const payload={name:$('pname').value.trim(),category:$('pcat').value.trim(),mrp,discount,price:Number((mrp*(1-discount/100)).toFixed(2)),stock:Number($('pstock').value||0),image:imageUrl};
   const btn=$('saveproductbtn');btn.disabled=true;
   try{
