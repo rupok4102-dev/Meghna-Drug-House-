@@ -24,38 +24,24 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
   <div class="header-top">
     <div><h1>🌿 Meghna Drug House</h1><small>আপনার প্রয়োজনীয় পণ্য, সহজ অর্ডার</small></div>
     <div class="row" style="margin:0">
-      <button class="btn alt" onclick="openCart()">🛒 Cart <span id="cartcount">0</span></button>
-      <button class="btn alt" onclick="showAdmin()">Admin</button>
+      <button class="btn alt" type="button" onclick="openCart()">🛒 Cart <span id="cartcount">0</span></button>
+      <button id="registerHeaderBtn" class="btn" type="button" onclick="openRegisterDialog()">Register</button>
+      <button class="btn alt" type="button" onclick="showAdmin()">Admin</button>
     </div>
   </div>
 </header>
 
 <main class="wrap">
-  <input id="search" class="search" placeholder="পণ্য খুঁজুন..." oninput="renderProducts()">
-
-  <section class="panel" style="margin:0 0 18px">
-    <h2 style="margin-top:0">Customer Account</h2>
-    <div class="form">
-      <input id="regName" placeholder="আপনার নাম">
-      <input id="regPhone" inputmode="tel" placeholder="ফোন নম্বর">
-      <input id="regAddress" placeholder="ঠিকানা">
-      <input id="regPassword" type="password" placeholder="Password (কমপক্ষে ৬ অক্ষর)">
-    </div>
-    <div class="row" style="justify-content:flex-start;margin-top:10px">
-      <button class="btn" onclick="registerCustomer()">Register / Request Approval</button>
-      <button class="btn alt" onclick="loginCustomer()">Customer Login</button>
-      <button class="btn red" onclick="logoutCustomer()">Logout</button>
-    </div>
-    <p id="customerMsg" class="muted" style="color:#172033"></p>
-    <p id="customerIdentity" style="font-weight:700"></p>
-  </section>
-
-  <div id="products" class="grid"></div>
+  <div id="storeView">
+    <p id="customerBadge" style="margin:0 0 12px;font-weight:700;color:#ff9e44"></p>
+    <input id="search" class="search" placeholder="পণ্য খুঁজুন..." oninput="renderProducts()">
+    <div id="products" class="grid"></div>
+  </div>
 
   <section id="admin" class="panel hide">
     <div class="row">
       <h2>Admin Panel</h2>
-      <button class="btn dark" onclick="closeAdmin()">স্টোরে ফিরুন</button>
+      <button class="btn dark" type="button" onclick="closeAdmin()">স্টোরে ফিরুন</button>
     </div>
 
     <div id="login">
@@ -63,7 +49,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
       <div class="row">
         <input id="email" type="email" placeholder="Admin email">
         <input id="password" type="password" placeholder="Password">
-        <button class="btn" onclick="loginAdmin()">Login</button>
+        <button class="btn" type="button" onclick="loginAdmin()">Login</button>
       </div>
       <p id="loginmsg" style="color:#dc2626"></p>
     </div>
@@ -71,7 +57,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
     <div id="admininside" class="hide">
       <div class="row">
         <b style="color:#059669">● Authenticated</b>
-        <button class="btn red" onclick="logoutAdmin()">Logout</button>
+        <button class="btn red" type="button" onclick="logoutAdmin()">Logout</button>
       </div>
 
       <h3 id="formtitle">পণ্য যোগ করুন</h3>
@@ -139,6 +125,24 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
   </section>
 </main>
 
+<dialog id="registerdialog">
+  <h2>Customer Registration</h2>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <input id="regName" placeholder="আপনার নাম">
+    <input id="regPhone" inputmode="tel" placeholder="ফোন নম্বর">
+    <input id="regAddress" placeholder="ঠিকানা">
+    <input id="regPassword" type="password" placeholder="Password (কমপক্ষে ৬ অক্ষর)">
+  </div>
+  <div class="row" style="justify-content:flex-start;margin-top:12px">
+    <button class="btn" type="button" onclick="registerCustomer()">Register / Request Approval</button>
+    <button class="btn alt" type="button" onclick="loginCustomer()">Customer Login</button>
+    <button class="btn red" type="button" onclick="logoutCustomer()">Logout</button>
+    <button class="btn dark" type="button" onclick="registerdialog.close()">বন্ধ</button>
+  </div>
+  <p id="customerMsg" class="muted" style="color:#172033;margin-top:10px"></p>
+  <p id="customerIdentity" style="font-weight:700"></p>
+</dialog>
+
 <dialog id="cartdialog">
   <h2>আপনার কার্ট</h2>
   <div id="cartlist"></div>
@@ -163,8 +167,8 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
 </dialog>
 
 <nav class="bottom">
-  <button type="button" onclick="scrollTo(0,0)">⌂<small>Home</small></button>
-  <button type="button" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">▦<small>Products</small></button>
+  <button type="button" onclick="closeAdmin();scrollTo(0,0)">⌂<small>Home</small></button>
+  <button type="button" onclick="closeAdmin();document.getElementById('products').scrollIntoView({behavior:'smooth'})">▦<small>Products</small></button>
   <button type="button" onclick="openCart()">🛒<small>Cart</small></button>
   <button type="button" onclick="showAdmin()">♙<small>Admin</small></button>
 </nav>
@@ -280,12 +284,21 @@ window.renderProducts = () => {
   `).join('');
 };
 
+window.openRegisterDialog = () => {
+  $('registerdialog').showModal();
+};
+
 window.showAdmin = () => {
+  $('storeView').classList.add('hide');
   $('admin').classList.remove('hide');
-  $('admin').scrollIntoView({ behavior: 'smooth' });
+  scrollTo(0, 0);
   if (admin) showAdminTab('ordersTab');
 };
-window.closeAdmin = () => $('admin').classList.add('hide');
+
+window.closeAdmin = () => {
+  $('admin').classList.add('hide');
+  $('storeView').classList.remove('hide');
+};
 
 window.loginAdmin = async () => {
   try {
@@ -296,9 +309,10 @@ window.loginAdmin = async () => {
     $('loginmsg').textContent = e.message;
   }
 };
+
 window.logoutAdmin = async () => {
   await signOut(auth);
-  $('admin').classList.add('hide');
+  closeAdmin();
 };
 
 function saveCart() {
@@ -419,6 +433,7 @@ $('productform').addEventListener('submit', async e => {
   const discount = Math.max(0, Math.min(100, Number($('pdiscount').value || 0)));
   if (!Number.isFinite(mrp) || mrp <= 0) return alert('সঠিক MRP লিখুন');
 
+  const typedUrl = $('pimageurl').value.trim();
   const payload = {
     name: $('pname').value.trim(),
     category: $('pcat').value.trim(),
@@ -426,13 +441,13 @@ $('productform').addEventListener('submit', async e => {
     discount,
     price: Number((mrp * (1 - discount / 100)).toFixed(2)),
     stock: Number($('pstock').value || 0),
-    image: $('pimageurl').value.trim()
+    image: typedUrl || currentImageUrl || ''
   };
 
   const btn = $('saveproductbtn');
   btn.disabled = true;
   try {
-    $('uploadstatus').textContent = 'পণ্য সংরক্ষণ হচ্ছে...';
+    $('uploadstatus').textContent = editingId ? 'পণ্য আপডেট হচ্ছে...' : 'পণ্য সংরক্ষণ হচ্ছে...';
     if (editingId) await updateDoc(doc(db, 'products', editingId), payload);
     else await addDoc(collection(db, 'products'), payload);
     resetForm();
@@ -461,6 +476,7 @@ window.editProduct = id => {
   $('formtitle').textContent = 'পণ্য পরিবর্তন করুন';
   $('saveproductbtn').textContent = 'Update Product';
   $('cancelEditBtn').classList.remove('hide');
+  $('uploadstatus').textContent = '';
   $('productform').scrollIntoView({ behavior: 'smooth' });
 };
 
@@ -478,6 +494,16 @@ window.deleteProduct = async id => {
 function phoneEmail(phone) {
   const n = String(phone || '').replace(/\D/g, '');
   return n.length >= 10 ? n + '@customers.meghnadrughouse.local' : '';
+}
+
+function updateCustomerUI() {
+  if (activeCustomer) {
+    $('customerBadge').textContent = 'Customer ID: ' + activeCustomer.customerId + ' | ' + activeCustomer.name;
+    $('registerHeaderBtn').textContent = activeCustomer.customerId;
+  } else {
+    $('customerBadge').textContent = '';
+    $('registerHeaderBtn').textContent = 'Register';
+  }
 }
 
 window.registerCustomer = async () => {
@@ -505,6 +531,7 @@ window.registerCustomer = async () => {
     });
     await signOut(customerAuth);
     activeCustomer = null;
+    updateCustomerUI();
     $('customerIdentity').textContent = '';
     $('customerMsg').textContent = 'Registration Request Admin-এর কাছে পাঠানো হয়েছে। Approval হলে Customer ID চালু হবে।';
   } catch (e) {
@@ -531,6 +558,7 @@ window.loginCustomer = async () => {
     if (c.status !== 'Approved' || !c.customerId) {
       await signOut(customerAuth);
       activeCustomer = null;
+      updateCustomerUI();
       $('customerIdentity').textContent = '';
       $('customerMsg').textContent = c.status === 'Rejected'
         ? 'আপনার Request বাতিল হয়েছে।'
@@ -538,6 +566,7 @@ window.loginCustomer = async () => {
       return;
     }
     activeCustomer = { uid: cred.user.uid, ...c };
+    updateCustomerUI();
     $('customerMsg').textContent = 'Login সফল।';
     $('customerIdentity').textContent = 'Customer ID: ' + c.customerId + ' | ' + c.name;
   } catch (e) {
@@ -548,6 +577,7 @@ window.loginCustomer = async () => {
 window.logoutCustomer = async () => {
   await signOut(customerAuth);
   activeCustomer = null;
+  updateCustomerUI();
   $('customerMsg').textContent = 'Logout হয়েছে।';
   $('customerIdentity').textContent = '';
 };
