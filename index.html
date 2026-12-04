@@ -730,7 +730,8 @@ window.renderDashboardOrders = () => {
             ${items.length
               ? items.map((x, idx) => `
                   <span class="order-item-row">
-                    ${esc(x.name)} × ${x.qty}${isConfirmed ? `<button class="btn red sm" type="button" title="Delete Item" onclick="deleteOrderItem('${o.id}', ${idx})">×</button>` : ''}
+                    ${esc(x.name)} × ${x.qty}
+                    ${isConfirmed ? `<button class="btn red sm" type="button" title="Delete Item" onclick="deleteOrderItem('${o.id}', ${idx})">×</button>` : ''}
                   </span>
                 `).join('')
               : '<small>কোনো Item নেই</small>'
@@ -823,4 +824,178 @@ window.deleteOrderItem = async (orderId, itemIndex) => {
     deletedAt: new Date().toISOString()
   });
 
-  const newTotal = updatedItems
+  const newTotal = updatedItems.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
+
+  try {
+    await updateDoc(doc(db, 'orders', orderId), {
+      items: updatedItems,
+      deletedItems: existingDeleted,
+      total: Number(newTotal.toFixed(2)),
+      updatedAt: new Date().toISOString()
+    });
+  } catch (e) {
+    alert('Item delete হয়নি: ' + e.message);
+  }
+};
+
+window.updateOrderStatus = async (id, status) => {
+  if (!admin) return;
+  try {
+    const patch = { status, updatedAt: new Date().toISOString() };
+    if (status === 'Delivered') patch.deliveredAt = new Date().toISOString();
+    await updateDoc(doc(db, 'orders', id), patch);
+  } catch (e) {
+    alert('Status update হয়নি: ' + e.message);
+  }
+};
+
+window.adminDeleteOrder = async id => {
+  if (!admin) return alert('Admin permission প্রয়োজন');
+  if (!confirm('এই Order স্থায়ীভাবে Delete করবেন?')) return;
+  try {
+    await deleteDoc(doc(db, 'orders', id));
+  } catch (e) {
+    alert('Delete হয়নি: ' + e.message);
+  }
+};
+
+function renderMonthlyTotals() {
+  if (!$('monthlyTotals')) return;
+  const totals = {};
+  dashboardOrderDocs.filter(o => o.status === 'Delivered').forEach(o => {
+    const d = new Date(o.deliveredAt || o.createdAt || Date.now());
+    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    totals[k] = (totals[k] || 0) + Number(o.total || 0);
+  });
+  $('monthlyTotals').innerHTML = Object.keys(totals).sort().reverse().map(k => `
+    <div class="admin-item"><b>${k}</b><b>৳${totals[k].toFixed(2)}</b></div>
+  `).join('') || '<p>এখনও Delivered Order নেই।</p>';
+}
+
+window.renderSellReport = () => {
+  if (!$('sellReportContainer')) return;
+  const selectedDate = $('sellDateFilter')?.value || '';
+  const deliveredOrders = dashboardOrderDocs
+    .filter(o => o.status === 'Delivered')
+    .filter(o => {
+      if (!selectedDate) return true;
+      const isoDate = new Date(o.deliveredAt || o.createdAt || Date.now()).toISOString().slice(0, 10);
+      return isoDate === selectedDate;
+    });
+
+  const grandTotal = deliveredOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+
+  if (!deliveredOrders.length) {
+    $('sellReportContainer').innerHTML = `<p>কোনো Delivered Order পাওয়া যায়নি।</p><div class="grand-total-box">Grand Total: ৳${grandTotal.toFixed(2)}</div>`;
+    return;
+  }
+
+  $('sellReportContainer').innerHTML = `
+    <table class="sell-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Invoice</th>
+          <th>Customer Name</th>
+          <th>Phone / ID</th>
+          <th>Amount (৳)</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${deliveredOrders.map(o => {
+          const dt = new Date(o.deliveredAt || o.createdAt || Date.now()).toLocaleDateString('en-GB');
+          return `
+            <tr>
+              <td>${esc(dt)}</td>
+              <td>${esc(o.invoiceNo || o.id)}</td>
+              <td>${esc(o.customer || '')}</td>
+              <td>${esc(o.phone || '')}${o.customerId ? ` (${esc(o.customerId)})` : ''}</td>
+              <td>৳${Number(o.total || 0).toFixed(2)}</td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+    <div class="grand-total-box">Grand Total: ৳${grandTotal.toFixed(2)}</div>
+  `;
+};
+
+window.renderDashboardProducts = () => {
+  if (!$('dashboardProducts')) return;
+  const q = ($('productSearchAdmin')?.value || '').toLowerCase();
+  const rows = productsData.filter(p =>
+    (p.name || '').toLowerCase().includes(q) ||
+    (p.category || '').toLowerCase().includes(q)
+  );
+  $('dashboardProducts').innerHTML = rows.map(p => `
+    <div class="admin-item">
+      <span>
+        <b>${esc(p.name)}</b> <small>(${esc(p.category || '')})</small><br>
+        ${p.image ? `<img src="${esc(p.image)}" style="width:55px;height:55px;object-fit:contain;background:#fff;border-radius:6px;padding:3px;margin:4px 0"><br>` : ''}
+        MRP ৳${Number(p.mrp ?? p.price ?? 0).toFixed(2)} · ৳${Number(p.price ?? 0).toFixed(2)} · ${Number(p.discount || 0)}% OFF · Stock ${Number(p.stock ?? 0)}
+      </span>
+      <span>
+        <button class="btn" type="button" onclick="editProduct('${p.id}')">Edit</button>
+        <button class="btn red" type="button" onclick="deleteProduct('${p.id}')">Delete</button>
+      </span>
+    </div>
+  `).join('') || '<p>কোনো Product নেই।</p>';
+};
+
+window.renderDashboardCustomers = () => {
+  if (!$('dashboardCustomers')) return;
+  const q = ($('customerSearch')?.value || '').toLowerCase();
+  const rows = dashboardCustomers.filter(c =>
+    [c.name, c.phone, c.customerId, c.email, c.status].join(' ').toLowerCase().includes(q)
+  );
+  $('dashboardCustomers').innerHTML = rows.map(c => {
+    const statusLabel = c.status || (c.customerId ? 'Approved' : 'Pending');
+    return `
+      <div class="admin-item">
+        <span>
+          <b>${esc(c.name || 'Customer')}</b> · ${esc(c.phone || '')}<br>
+          <small>ID: ${esc(c.customerId || 'Not Assigned')} · ${esc(c.email || '')} · Status: ${esc(statusLabel)}</small>
+        </span>
+        <span>
+          <button class="btn" type="button" onclick="approveCustomer('${c.id}')">${statusLabel === 'Approved' ? 'Refresh ID / Approve' : 'Approve'}</button>
+          ${statusLabel !== 'Rejected' ? `<button class="btn red" type="button" onclick="rejectCustomer('${c.id}')">Reject</button>` : ''}
+        </span>
+      </div>
+    `;
+  }).join('') || '<p>কোনো Customer পাওয়া যায়নি।</p>';
+};
+
+window.approveCustomer = async uid => {
+  if (!admin) return alert('প্রথমে Admin Login করুন');
+  try {
+    const customer = dashboardCustomers.find(c => c.id === uid);
+    const id = customer?.customerId || ('MDH-C-' + Math.random().toString(36).slice(2, 8).toUpperCase());
+    await updateDoc(doc(db, 'customers', uid), {
+      status: 'Approved',
+      customerId: id,
+      approvedAt: new Date().toISOString()
+    });
+    alert('Customer approved. ID: ' + id);
+  } catch (e) {
+    alert('Approve হয়নি: ' + e.message);
+  }
+};
+
+window.rejectCustomer = async uid => {
+  if (!admin) return alert('প্রথমে Admin Login করুন');
+  if (!confirm('এই registration request Reject করবেন?')) return;
+  try {
+    await updateDoc(doc(db, 'customers', uid), {
+      status: 'Rejected',
+      rejectedAt: new Date().toISOString()
+    });
+  } catch (e) {
+    alert('Reject হয়নি: ' + e.message);
+  }
+};
+
+renderProducts();
+</script>
+</body>
+</html>
+  
