@@ -671,7 +671,38 @@ window.addItemToOrder=async orderId=>{
   const total=items.reduce((s,x)=>s+Number(x.price||0)*Number(x.qty||0),0);
   await updateDoc(doc(db,'orders',orderId),{items,total});
 };
-window.removeOrderItem=async(orderId,idx)=>{
+window.removeOrderItem=window.removeOrderItem=async(orderId,idx)=>{
+  if(!admin)return alert('শুধু Admin এই কাজ করতে পারবেন।');
+
+  const order=ordersData.find(o=>o.id===orderId);
+  if(!order)return alert('Order পাওয়া যায়নি।');
+
+  const items=[...(order.items||[])];
+
+  if(idx<0 || idx>=items.length)return;
+
+  const item=items[idx];
+
+  if(!confirm(শুধু "${item.name}" Item টি Order থেকে মুছে ফেলবেন? পুরো Order থাকবে।))return;
+
+  items.splice(idx,1);
+
+  const total=items.reduce(
+    (sum,x)=>sum+Number(x.price||0)*Number(x.qty||0),0
+  );
+
+  try{
+    await updateDoc(doc(db,'orders',orderId),{
+      items:items,
+      total:total
+    });
+
+    alert('Order থেকে Product Item মুছে ফেলা হয়েছে। Order অক্ষত আছে।');
+
+  }catch(e){
+    alert('Item Delete হয়নি: '+e.message);
+  }
+};(orderId,idx)=>{
   const order=ordersData.find(o=>o.id===orderId);if(!order)return;
   const items=[...(order.items||[])];items.splice(idx,1);
   const total=items.reduce((s,x)=>s+Number(x.price||0)*Number(x.qty||0),0);
