@@ -103,20 +103,20 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
         </div>
 
         <div id="adminMenu" class="row" style="justify-content:flex-start;margin:12px 0;display:none">
-          <button class="btn" onclick="showAdminTab('ordersTab')">1. Order List</button>
-          <button class="btn" onclick="showAdminTab('productsTab')">2. Product List</button>
-          <button class="btn" onclick="showAdminTab('customersTab')">3. Customer List</button>
+          <button class="btn" type="button" onclick="showAdminTab('ordersTab')">1. Order List</button>
+          <button class="btn" type="button" onclick="showAdminTab('productsTab')">2. Product List</button>
+          <button class="btn" type="button" onclick="showAdminTab('customersTab')">3. Customer List</button>
         </div>
 
         <section id="ordersTab">
           <h3>Order Management</h3>
           <input id="orderSearch" placeholder="Search invoice / customer / phone..." oninput="renderDashboardOrders()">
           <div class="row" style="justify-content:flex-start;margin:10px 0">
-            <button class="btn" onclick="setOrderFilter('All')">All</button>
-            <button class="btn" onclick="setOrderFilter('Pending')">Pending</button>
-            <button class="btn" onclick="setOrderFilter('Confirmed')">Confirmed</button>
-            <button class="btn" onclick="setOrderFilter('Delivered')">Delivered</button>
-            <button class="btn red" onclick="setOrderFilter('Cancelled')">Cancelled</button>
+            <button class="btn" type="button" onclick="setOrderFilter('All')">All</button>
+            <button class="btn" type="button" onclick="setOrderFilter('Pending')">Pending</button>
+            <button class="btn" type="button" onclick="setOrderFilter('Confirmed')">Confirmed</button>
+            <button class="btn" type="button" onclick="setOrderFilter('Delivered')">Delivered</button>
+            <button class="btn red" type="button" onclick="setOrderFilter('Cancelled')">Cancelled</button>
           </div>
           <div id="dashboardOrders"></div>
           <h3>Delivered Monthly Total</h3>
@@ -125,7 +125,6 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
 
         <section id="productsTab" class="hide">
           <h3>Product List</h3>
-          <div id="adminproducts"></div>
           <input id="productSearchAdmin" placeholder="Search product..." oninput="renderDashboardProducts()">
           <div id="dashboardProducts"></div>
         </section>
@@ -150,24 +149,24 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
   <textarea id="custaddress" rows="2" placeholder="ডেলিভারি ঠিকানা"></textarea>
   <p id="ordermsg"></p>
   <div class="row">
-    <button class="btn" onclick="submitOrder()">অর্ডার করুন</button>
-    <button class="btn red" onclick="cartdialog.close()">বন্ধ</button>
+    <button class="btn" type="button" onclick="submitOrder()">অর্ডার করুন</button>
+    <button class="btn red" type="button" onclick="cartdialog.close()">বন্ধ</button>
   </div>
 </dialog>
 
 <dialog id="invoicedialog">
   <div id="invoiceContent"></div>
   <div class="row" style="margin-top:12px">
-    <button class="btn" onclick="printInvoice()">Print / Save PDF</button>
-    <button class="btn red" onclick="invoicedialog.close()">Close</button>
+    <button class="btn" type="button" onclick="printInvoice()">Print / Save PDF</button>
+    <button class="btn red" type="button" onclick="invoicedialog.close()">Close</button>
   </div>
 </dialog>
 
 <nav class="bottom">
-  <button onclick="scrollTo(0,0)">⌂<small>Home</small></button>
-  <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">▦<small>Products</small></button>
-  <button onclick="openCart()">🛒<small>Cart</small></button>
-  <button onclick="showAdmin()">♙<small>Admin</small></button>
+  <button type="button" onclick="scrollTo(0,0)">⌂<small>Home</small></button>
+  <button type="button" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">▦<small>Products</small></button>
+  <button type="button" onclick="openCart()">🛒<small>Cart</small></button>
+  <button type="button" onclick="showAdmin()">♙<small>Admin</small></button>
 </nav>
 
 <script type="module">
@@ -189,11 +188,9 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 
-// Keep Customer authentication completely separate from Admin authentication
 const customerApp = initializeApp(firebaseConfig, 'mdh-customer-auth');
 const customerAuth = getAuth(customerApp);
 
-// Keep Admin authentication saved in this browser until the Admin explicitly logs out
 const adminPersistenceReady = setPersistence(auth, browserLocalPersistence);
 
 let productsData = [];
@@ -218,10 +215,7 @@ function esc(s) {
 onSnapshot(collection(db, 'products'), snap => {
   productsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   renderProducts();
-  if (admin) {
-    renderAdminProducts();
-    renderDashboardProducts();
-  }
+  if (admin) renderDashboardProducts();
 }, err => console.error('Products load error:', err));
 
 onAuthStateChanged(auth, user => {
@@ -229,13 +223,12 @@ onAuthStateChanged(auth, user => {
   $('login').classList.toggle('hide', admin);
   $('admininside').classList.toggle('hide', !admin);
   if (admin) {
-    renderAdminProducts();
     renderDashboardProducts();
     loadOrders();
     startCustomerDashboard();
-  } else if (ordersUnsub) {
-    ordersUnsub();
-    ordersUnsub = null;
+  } else {
+    if (ordersUnsub) { ordersUnsub(); ordersUnsub = null; }
+    if (customerUnsub) { customerUnsub(); customerUnsub = null; }
   }
 });
 
@@ -289,11 +282,11 @@ window.renderProducts = () => {
 
 window.showAdmin = () => {
   $('admin').classList.remove('hide');
+  $('admin').scrollIntoView({ behavior: 'smooth' });
   if (admin) showAdminTab('ordersTab');
 };
-window.closeAdmin = () => {
-  $('admin').classList.add('hide');
-};
+window.closeAdmin = () => $('admin').classList.add('hide');
+
 window.loginAdmin = async () => {
   try {
     await adminPersistenceReady;
@@ -327,7 +320,7 @@ window.openCart = () => {
   $('cartlist').innerHTML = cart.map(x => `
     <div class="row" style="padding:8px 0;border-bottom:1px solid #ddd">
       <span>${esc(x.name)} — ৳${x.price} × ${x.qty}</span>
-      <button class="btn red" onclick="removeCart('${x.id}')">−</button>
+      <button class="btn red" type="button" onclick="removeCart('${x.id}')">−</button>
     </div>
   `).join('') || 'কার্ট খালি';
   $('total').textContent = 'মোট: ৳' + cart.reduce((s, x) => s + x.price * x.qty, 0);
@@ -453,22 +446,9 @@ $('productform').addEventListener('submit', async e => {
   }
 });
 
-function renderAdminProducts() {
-  if (!admin) return;
-  $('adminproducts').innerHTML = productsData.map(p => `
-    <div class="admin-item">
-      <span><b>${esc(p.name)}</b> · MRP ৳${p.mrp ?? p.price} · ছাড় ${p.discount ?? 0}% · বিক্রয়মূল্য ৳${p.price} · Stock ${p.stock ?? 0}</span>
-      <span>
-        <button class="btn" onclick="editProduct('${p.id}')">Edit</button>
-        <button class="btn red" onclick="deleteProduct('${p.id}')">Delete</button>
-      </span>
-    </div>
-  `).join('') || 'কোনো পণ্য নেই';
-}
-
 window.editProduct = id => {
   const p = productsData.find(x => x.id === id);
-  if (!p) return;
+  if (!p) return alert('পণ্যটি খুঁজে পাওয়া যায়নি');
   editingId = id;
   currentImageUrl = p.image || '';
   $('pname').value = p.name || '';
@@ -485,7 +465,14 @@ window.editProduct = id => {
 };
 
 window.deleteProduct = async id => {
-  if (confirm('পণ্যটি মুছে ফেলবেন?')) await deleteDoc(doc(db, 'products', id));
+  if (!admin) return alert('প্রথমে Admin Login করুন');
+  if (!confirm('পণ্যটি মুছে ফেলবেন?')) return;
+  try {
+    await deleteDoc(doc(db, 'products', id));
+    if (editingId === id) resetForm();
+  } catch (e) {
+    alert('Delete হয়নি: ' + e.message);
+  }
 };
 
 function phoneEmail(phone) {
@@ -626,7 +613,7 @@ window.renderDashboardOrders = () => {
           ${o.customerId ? `<br><small>Customer ID: ${esc(o.customerId)}</small>` : ''}
           <br><small>${esc(o.phone || '')} · ${esc(o.createdAt || '')}</small>
           <br><small>${items.length
-            ? items.map((x, idx) => `<span class="order-item-row">${esc(x.name)} × ${x.qty} <button class="btn red sm" title="Remove Item" onclick="deleteOrderItem('${o.id}', ${idx})">×</button></span>`).join('')
+            ? items.map((x, idx) => `<span class="order-item-row">${esc(x.name)} × ${x.qty} <button class="btn red sm" type="button" title="Remove Item" onclick="deleteOrderItem('${o.id}', ${idx})">×</button></span>`).join('')
             : 'কোনো Item নেই'
           }</small>
           <br><label>Status:
@@ -640,7 +627,7 @@ window.renderDashboardOrders = () => {
             </select>
           </label>
         </span>
-        <button class="btn red" onclick="adminDeleteOrder('${o.id}')">Delete</button>
+        <button class="btn red" type="button" onclick="adminDeleteOrder('${o.id}')">Delete</button>
       </div>
     `;
   }).join('') || '<p>কোনো Order পাওয়া যায়নি।</p>';
@@ -708,15 +695,15 @@ window.renderDashboardProducts = () => {
     (p.category || '').toLowerCase().includes(q)
   );
   $('dashboardProducts').innerHTML = rows.map(p => `
-    <div class="admin-item" style="color:#f3f7fc">
+    <div class="admin-item" style="color:#f3f7fc;border-color:#294767">
       <span>
-        <b>${esc(p.name)}</b><br>
-        ${p.image ? `<img src="${esc(p.image)}" style="width:55px;height:55px;object-fit:contain"><br>` : ''}
-        MRP ৳${Number(p.mrp ?? p.price ?? 0).toFixed(2)} · ৳${Number(p.price ?? 0).toFixed(2)} · ${Number(p.discount || 0)}% OFF
+        <b>${esc(p.name)}</b> <small>(${esc(p.category || '')})</small><br>
+        ${p.image ? `<img src="${esc(p.image)}" style="width:55px;height:55px;object-fit:contain;background:#fff;border-radius:6px;padding:3px;margin:4px 0"><br>` : ''}
+        MRP ৳${Number(p.mrp ?? p.price ?? 0).toFixed(2)} · ৳${Number(p.price ?? 0).toFixed(2)} · ${Number(p.discount || 0)}% OFF · Stock ${Number(p.stock ?? 0)}
       </span>
       <span>
-        <button class="btn" onclick="editProduct('${p.id}')">Edit</button>
-        <button class="btn red" onclick="deleteProduct('${p.id}')">Delete</button>
+        <button class="btn" type="button" onclick="editProduct('${p.id}')">Edit</button>
+        <button class="btn red" type="button" onclick="deleteProduct('${p.id}')">Delete</button>
       </span>
     </div>
   `).join('') || '<p>কোনো Product নেই।</p>';
@@ -726,25 +713,27 @@ window.renderDashboardCustomers = () => {
   if (!$('dashboardCustomers')) return;
   const q = ($('customerSearch')?.value || '').toLowerCase();
   const rows = dashboardCustomers.filter(c =>
-    [c.name, c.phone, c.customerId, c.email].join(' ').toLowerCase().includes(q)
+    [c.name, c.phone, c.customerId, c.email, c.status].join(' ').toLowerCase().includes(q)
   );
-  $('dashboardCustomers').innerHTML = rows.map(c => `
-    <div class="admin-item" style="color:#f3f7fc">
-      <span>
-        <b>${esc(c.name || 'Customer')}</b> · ${esc(c.phone || '')}<br>
-        <small>ID: ${esc(c.customerId || 'Pending')} · ${esc(c.email || '')} · Status: ${esc(c.status || 'Approved (Existing)')}</small>
-      </span>
-      <span>
-        ${c.status === 'Pending'
-          ? `<button class="btn" onclick="approveCustomer('${c.id}')">Approve</button> <button class="btn red" onclick="rejectCustomer('${c.id}')">Reject</button>`
-          : ''}
-      </span>
-    </div>
-  `).join('') || '<p>কোনো Customer পাওয়া যায়নি।</p>';
+  $('dashboardCustomers').innerHTML = rows.map(c => {
+    const statusLabel = c.status || (c.customerId ? 'Approved' : 'Pending');
+    return `
+      <div class="admin-item" style="color:#f3f7fc;border-color:#294767">
+        <span>
+          <b>${esc(c.name || 'Customer')}</b> · ${esc(c.phone || '')}<br>
+          <small>ID: ${esc(c.customerId || 'Not Assigned')} · ${esc(c.email || '')} · Status: ${esc(statusLabel)}</small>
+        </span>
+        <span>
+          <button class="btn" type="button" onclick="approveCustomer('${c.id}')">${statusLabel === 'Approved' ? 'Refresh ID / Approve' : 'Approve'}</button>
+          ${statusLabel !== 'Rejected' ? `<button class="btn red" type="button" onclick="rejectCustomer('${c.id}')">Reject</button>` : ''}
+        </span>
+      </div>
+    `;
+  }).join('') || '<p>কোনো Customer পাওয়া যায়নি।</p>';
 };
 
 window.approveCustomer = async uid => {
-  if (!admin) return;
+  if (!admin) return alert('প্রথমে Admin Login করুন');
   try {
     const customer = dashboardCustomers.find(c => c.id === uid);
     const id = customer?.customerId || ('MDH-C-' + Math.random().toString(36).slice(2, 8).toUpperCase());
@@ -760,7 +749,7 @@ window.approveCustomer = async uid => {
 };
 
 window.rejectCustomer = async uid => {
-  if (!admin) return;
+  if (!admin) return alert('প্রথমে Admin Login করুন');
   if (!confirm('এই registration request Reject করবেন?')) return;
   try {
     await updateDoc(doc(db, 'customers', uid), {
