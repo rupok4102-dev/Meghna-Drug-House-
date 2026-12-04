@@ -130,4 +130,530 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
         </section>
 
         <section id="sellTab" class="hide">
-          <h3>Sell —
+          <h3>Sell — প্রতিদিন Delivered হওয়া Order</h3>
+          <input id="sellDateFilter" type="date" onchange="renderSellReport()" style="max-width:240px;margin-bottom:10px">
+          <button class="btn sm alt" type="button" onclick="document.getElementById('sellDateFilter').value='';renderSellReport()">সব তারিখ</button>
+          <div id="sellReportContainer"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="registerdialog">
+  <h2>Customer Registration</h2>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <input id="regName" placeholder="আপনার নাম">
+    <input id="regPhone" inputmode="tel" placeholder="ফোন নম্বর">
+    <input id="regAddress" placeholder="ঠিকানা">
+    <input id="regPassword" type="password" placeholder="Password (কমপক্ষে ৬ অক্ষর)">
+  </div>
+  <div class="row" style="justify-content:flex-start;margin-top:12px">
+    <button class="btn" type="button" onclick="registerCustomer()">Register / Request Approval</button>
+    <button class="btn alt" type="button" onclick="loginCustomer()">Customer Login</button>
+    <button class="btn red" type="button" onclick="logoutCustomer()">Logout</button>
+    <button class="btn dark" type="button" onclick="registerdialog.close()">বন্ধ</button>
+  </div>
+  <p id="customerMsg" class="muted" style="color:#172033;margin-top:10px"></p>
+  <p id="customerIdentity" style="font-weight:700"></p>
+</dialog>
+
+<dialog id="cartdialog">
+  <h2>আপনার কার্ট</h2>
+  <div id="cartlist"></div>
+  <p id="total"></p>
+  <h3>অর্ডারের তথ্য</h3>
+  <input id="custname" placeholder="আপনার নাম"><br><br>
+  <input id="custphone" placeholder="ফোন নম্বর"><br><br>
+  <textarea id="custaddress" rows="2" placeholder="ডেলিভারি ঠিকানা"></textarea>
+  <p id="ordermsg"></p>
+  <div class="row">
+    <button class="btn" type="button" onclick="submitOrder()">অর্ডার করুন ও Invoice দেখুন</button>
+    <button class="btn red" type="button" onclick="cartdialog.close()">বন্ধ</button>
+  </div>
+</dialog>
+
+<dialog id="invoicedialog">
+  <div id="invoiceContent"></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn" type="button" onclick="printInvoice()">Print / Save PDF</button>
+    <button class="btn red" type="button" onclick="invoicedialog.close()">Close</button>
+  </div>
+</dialog>
+
+<nav class="bottom">
+  <button type="button" onclick="closeAdmin();scrollTo(0,0)">⌂<small>Home</small></button>
+  <button type="button" onclick="closeAdmin();document.getElementById('products').scrollIntoView({behavior:'smooth'})">▦<small>Products</small></button>
+  <button type="button" onclick="openCart()">🛒<small>Cart</small></button>
+  <button type="button" onclick="showAdmin()">♙<small>Admin</small></button>
+</nav>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, setDoc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword, browserLocalPersistence, setPersistence } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA93x9A5F7Eiv6HIH0T7ygDnk2qag-nawM",
+  authDomain: "meghna-drug-house.firebaseapp.com",
+  projectId: "meghna-drug-house",
+  storageBucket: "meghna-drug-house.firebasestorage.app",
+  messagingSenderId: "148434652167",
+  appId: "1:148434652167:web:b279247c7aec5083a82ea2",
+  measurementId: "G-YCLWYENWVY"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const customerApp = initializeApp(firebaseConfig, 'mdh-customer-auth');
+const customerAuth = getAuth(customerApp);
+
+const adminPersistenceReady = setPersistence(auth, browserLocalPersistence);
+
+let productsData = [];
+let cart = JSON.parse(localStorage.getItem('mdh_cart') || '[]');
+let admin = false;
+let editingId = null;
+let currentImageUrl = '';
+let activeCustomer = null;
+let dashboardOrderDocs = [];
+let dashboardCustomers = [];
+let dashboardOrderFilter = 'All';
+let customerUnsub = null;
+let ordersUnsub = null;
+
+const $ = id => document.getElementById(id);
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+onSnapshot(collection(db, 'products'), snap => {
+  productsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  renderProducts();
+  if (admin) {
+    renderDashboardProducts();
+    renderDashboardOrders();
+  }
+}, err => {
+  console.error('Products load error:', err);
+  $('products').innerHTML = `<p class="empty">পণ্য লোড হয়নি: ${esc(err.message)}</p>`;
+});
+
+onAuthStateChanged(auth, user => {
+  admin = !!user;
+  $('login').classList.toggle('hide', admin);
+  $('admininside').classList.toggle('hide', !admin);
+  if (admin) {
+    renderDashboardProducts();
+    loadOrders();
+    startCustomerDashboard();
+  } else {
+    if (ordersUnsub) { ordersUnsub(); ordersUnsub = null; }
+    if (customerUnsub) { customerUnsub(); customerUnsub = null; }
+  }
+});
+
+window.renderProducts = () => {
+  const term = $('search').value.trim().toLowerCase();
+  const filtered = productsData.filter(p =>
+    (p.name || '').toLowerCase().includes(term) ||
+    (p.category || '').toLowerCase().includes(term)
+  );
+  if (!filtered.length) {
+    $('products').innerHTML = '<p class="empty">এখনও পণ্য যোগ করা হয়নি।</p>';
+    return;
+  }
+  const groups = new Map();
+  filtered.forEach(p => {
+    const c = (p.category || 'অন্যান্য').trim() || 'অন্যান্য';
+    if (!groups.has(c)) groups.set(c, []);
+    groups.get(c).push(p);
+  });
+  $('products').innerHTML = [...groups].map(([cat, items]) => `
+    <section class="category">
+      <h2>${esc(cat)} <small>${items.length} পণ্য</small></h2>
+      <div class="grid">
+        ${items.map(p => {
+          const mrp = Number(p.mrp ?? p.price ?? 0);
+          const price = Number(p.price ?? mrp);
+          const discount = Number(p.discount || 0);
+          return `
+            <article class="card">
+              ${discount ? `<div style="position:absolute;background:#ff7900;padding:5px 9px;border-radius:0 0 8px 0;font-weight:700">-${discount}%</div>` : ''}
+              <div class="photo">
+                ${p.image
+                  ? `<img loading="lazy" src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.style.display='none';this.parentElement.insertAdjacentText('beforeend','💊')">`
+                  : '<span style="font-size:2.5rem">💊</span>'}
+              </div>
+              <h3>${esc(p.name)}</h3>
+              <div class="buy">
+                <div>
+                  <span class="price">৳${price.toFixed(0)}</span>
+                  ${discount ? `<br><span class="old">৳${mrp.toFixed(0)}</span>` : ''}
+                </div>
+                <button class="plus" ${Number(p.stock) === 0 ? 'disabled' : ''} onclick="addCart('${p.id}')">+</button>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    </section>
+  `).join('');
+};
+
+window.openRegisterDialog = () => {
+  $('registerdialog').showModal();
+};
+
+window.showAdmin = () => {
+  $('storeView').classList.add('hide');
+  $('admin').classList.remove('hide');
+  scrollTo(0, 0);
+  if (admin) showAdminTab('ordersTab');
+};
+
+window.closeAdmin = () => {
+  $('admin').classList.add('hide');
+  $('storeView').classList.remove('hide');
+};
+
+window.loginAdmin = async () => {
+  try {
+    await adminPersistenceReady;
+    await signInWithEmailAndPassword(auth, $('email').value.trim(), $('password').value);
+    $('loginmsg').textContent = '';
+  } catch (e) {
+    $('loginmsg').textContent = e.message;
+  }
+};
+
+window.logoutAdmin = async () => {
+  await signOut(auth);
+  closeAdmin();
+};
+
+function saveCart() {
+  localStorage.setItem('mdh_cart', JSON.stringify(cart));
+  $('cartcount').textContent = cart.reduce((s, x) => s + x.qty, 0);
+}
+saveCart();
+
+window.addCart = id => {
+  const p = productsData.find(x => x.id === id);
+  if (!p) return;
+  const x = cart.find(x => x.id === id);
+  if (x) x.qty++;
+  else cart.push({ id, name: p.name, price: Number(p.price ?? p.mrp ?? 0), qty: 1 });
+  saveCart();
+};
+
+window.openCart = () => {
+  $('cartlist').innerHTML = cart.map(x => `
+    <div class="row" style="padding:8px 0;border-bottom:1px solid #ddd">
+      <span>${esc(x.name)} — ৳${x.price} ×${x.qty}</span>
+      <button class="btn red" type="button" onclick="removeCart('${x.id}')">−</button>
+    </div>
+  `).join('') || 'কার্ট খালি';
+  $('total').textContent = 'মোট: ৳' + cart.reduce((s, x) => s + x.price * x.qty, 0);
+  $('ordermsg').textContent = '';
+  if (activeCustomer) {
+    if (!$('custname').value.trim()) $('custname').value = activeCustomer.name || '';
+    if (!$('custphone').value.trim()) $('custphone').value = activeCustomer.phone || '';
+    if (!$('custaddress').value.trim()) $('custaddress').value = activeCustomer.address || '';
+  }
+  $('cartdialog').showModal();
+};
+
+window.removeCart = id => {
+  const x = cart.find(x => x.id === id);
+  if (x) x.qty--;
+  cart = cart.filter(x => x.qty > 0);
+  saveCart();
+  openCart();
+};
+
+function buildInvoiceHtml(order) {
+  const items = Array.isArray(order.items) ? order.items : [];
+  const dateText = new Date(order.deliveredAt || order.createdAt || Date.now()).toLocaleString('en-GB');
+  return `
+    <h2>MEGHNA DRUG HOUSE</h2>
+    <p>INVOICE: ${esc(order.invoiceNo)}<br>DATE:${esc(dateText)}${order.customerId ? `<br>Customer ID: ${esc(order.customerId)}` : ''}<br>Status: ${esc(order.status || 'Pending')}</p>
+    <p>Customer: ${esc(order.customer)}<br>Phone: ${esc(order.phone)}<br>Address:${esc(order.address)}</p>
+    <table border="1" cellpadding="7" cellspacing="0" width="100%">
+      <tr><th>#</th><th>Item</th><th>Price</th><th>Qty</th><th>Total</th></tr>
+      ${items.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>BDT ${Number(x.price || 0).toFixed(2)}</td><td>${x.qty}</td><td>BDT ${(Number(x.price || 0) * Number(x.qty || 1)).toFixed(2)}</td></tr>`).join('')}
+      <tr><th colspan="4">Grand Total</th><th>BDT ${Number(order.total || 0).toFixed(2)}</th></tr>
+    </table>
+    <p>Thank you for shopping with Meghna Drug House.</p>
+  `;
+}
+
+window.openOrderInvoice = orderId => {
+  const order = dashboardOrderDocs.find(o => o.id === orderId);
+  if (!order) return;
+  $('invoiceContent').innerHTML = buildInvoiceHtml(order);
+  $('invoicedialog').showModal();
+};
+
+window.submitOrder = async () => {
+  if (!cart.length) return alert('কার্ট খালি');
+  const customer = $('custname').value.trim();
+  const phone = $('custphone').value.trim();
+  const address = $('custaddress').value.trim();
+  if (!customer || !phone || !address) return alert('নাম, ফোন ও ঠিকানা পূরণ করুন');
+
+  const order = {
+    invoiceNo: 'MDH-' + Date.now().toString().slice(-8),
+    customerId: activeCustomer?.customerId || '',
+    customer,
+    phone,
+    address,
+    items: [...cart],
+    deletedItems: [],
+    total: cart.reduce((s, x) => s + x.price * x.qty, 0),
+    createdAt: new Date().toISOString(),
+    status: 'Pending'
+  };
+
+  try {
+    await addDoc(collection(db, 'orders'), order);
+    cart = [];
+    saveCart();
+    $('custname').value = '';
+    $('custphone').value = '';
+    $('custaddress').value = '';
+    $('invoiceContent').innerHTML = buildInvoiceHtml(order);
+    $('cartdialog').close();
+    $('invoicedialog').showModal();
+  } catch (e) {
+    alert('অর্ডার পাঠানো যায়নি: ' + e.message);
+  }
+};
+
+window.printInvoice = () => {
+  const w = window.open('', '_blank');
+  if (!w) return alert('Pop-up allow করুন');
+  w.document.write('<html><head><title>Invoice - Meghna Drug House</title></head><body>' + $('invoiceContent').innerHTML + '</body></html>');
+  w.document.close();
+  w.print();
+};
+
+$('pimageurl').addEventListener('input', e => {
+  currentImageUrl = e.target.value.trim();
+  preview(currentImageUrl);
+});
+
+function preview(src) {
+  $('imagepreview').innerHTML = src
+    ? `<img src="${esc(src)}" alt="Product preview" onerror="this.alt='Image URL কাজ করছে না'">`
+    : 'ছবির Preview';
+}
+
+function resetForm() {
+  $('productform').reset();
+  editingId = null;
+  currentImageUrl = '';
+  $('formtitle').textContent = 'পণ্য যোগ করুন';
+  $('saveproductbtn').textContent = 'Save Product';
+  $('cancelEditBtn').classList.add('hide');
+  preview('');
+}
+window.cancelEdit = resetForm;
+
+$('productform').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!admin) return alert('প্রথমে Admin Login করুন');
+  const mrp = Number($('pmrp').value);
+  const discount = Math.max(0, Math.min(100, Number($('pdiscount').value || 0)));
+  if (!Number.isFinite(mrp) || mrp <= 0) return alert('সঠিক MRP লিখুন');
+
+  const typedUrl = $('pimageurl').value.trim();
+  const payload = {
+    name: $('pname').value.trim(),
+    category: $('pcat').value.trim(),
+    mrp,
+    discount,
+    price: Number((mrp * (1 - discount / 100)).toFixed(2)),
+    stock: Number($('pstock').value || 0),
+    image: typedUrl || currentImageUrl || ''
+  };
+
+  const btn = $('saveproductbtn');
+  btn.disabled = true;
+  try {
+    $('uploadstatus').textContent = editingId ? 'পণ্য আপডেট হচ্ছে...' : 'পণ্য সংরক্ষণ হচ্ছে...';
+    if (editingId) await updateDoc(doc(db, 'products', editingId), payload);
+    else await addDoc(collection(db, 'products'), payload);
+    resetForm();
+    $('uploadstatus').textContent = 'পণ্য সফলভাবে সংরক্ষণ হয়েছে।';
+  } catch (err) {
+    console.error(err);
+    alert('সংরক্ষণ হয়নি: ' + err.message);
+    $('uploadstatus').textContent = 'Firebase Firestore Rules পরীক্ষা করুন।';
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+window.editProduct = id => {
+  const p = productsData.find(x => x.id === id);
+  if (!p) return alert('পণ্যটি খুঁজে পাওয়া যায়নি');
+  editingId = id;
+  currentImageUrl = p.image || '';
+  $('pname').value = p.name || '';
+  $('pcat').value = p.category || '';
+  $('pmrp').value = p.mrp ?? p.price ?? '';
+  $('pdiscount').value = p.discount ?? 0;
+  $('pstock').value = p.stock ?? 0;
+  $('pimageurl').value = currentImageUrl;
+  preview(currentImageUrl);
+  $('formtitle').textContent = 'পণ্য পরিবর্তন করুন';
+  $('saveproductbtn').textContent = 'Update Product';
+  $('cancelEditBtn').classList.remove('hide');
+  $('uploadstatus').textContent = '';
+  $('productform').scrollIntoView({ behavior: 'smooth' });
+};
+
+window.deleteProduct = async id => {
+  if (!admin) return alert('প্রথমে Admin Login করুন');
+  if (!confirm('পণ্যটি মুছে ফেলবেন?')) return;
+  try {
+    await deleteDoc(doc(db, 'products', id));
+    if (editingId === id) resetForm();
+  } catch (e) {
+    alert('Delete হয়নি: ' + e.message);
+  }
+};
+
+function phoneEmail(phone) {
+  const n = String(phone || '').replace(/\D/g, '');
+  return n.length >= 10 ? n + '@customers.meghnadrughouse.local' : '';
+}
+
+function updateCustomerUI() {
+  if (activeCustomer) {
+    $('customerBadge').textContent = 'Customer ID: ' + activeCustomer.customerId + ' | ' + activeCustomer.name;
+    $('registerHeaderBtn').textContent = activeCustomer.customerId;
+  } else {
+    $('customerBadge').textContent = '';
+    $('registerHeaderBtn').textContent = 'Register';
+  }
+}
+
+window.registerCustomer = async () => {
+  const name = $('regName').value.trim();
+  const phone = $('regPhone').value.trim();
+  const address = $('regAddress').value.trim();
+  const password = $('regPassword').value;
+  const email = phoneEmail(phone);
+
+  if (!name || !email || !address || password.length < 6) {
+    $('customerMsg').textContent = 'নাম, সঠিক ফোন নম্বর, ঠিকানা এবং কমপক্ষে ৬ অক্ষরের Password দিন।';
+    return;
+  }
+
+  try {
+    const cred = await createUserWithEmailAndPassword(customerAuth, email, password);
+    await setDoc(doc(db, 'customers', cred.user.uid), {
+      name,
+      phone,
+      address,
+      email,
+      customerId: '',
+      status: 'Pending',
+      createdAt: new Date().toISOString()
+    });
+    await signOut(customerAuth);
+    activeCustomer = null;
+    updateCustomerUI();
+    $('customerIdentity').textContent = '';
+    $('customerMsg').textContent = 'Registration Request Admin-এর কাছে পাঠানো হয়েছে। Approval হলে Customer ID চালু হবে।';
+  } catch (e) {
+    $('customerMsg').textContent = 'Registration হয়নি: ' + e.message;
+  }
+};
+
+window.loginCustomer = async () => {
+  const email = phoneEmail($('regPhone').value);
+  const password = $('regPassword').value;
+  if (!email || !password) {
+    $('customerMsg').textContent = 'ফোন নম্বর ও Password দিন।';
+    return;
+  }
+
+  try {
+    const cred = await signInWithEmailAndPassword(customerAuth, email, password);
+    const snap = await getDoc(doc(db, 'customers', cred.user.uid));
+    if (!snap.exists()) {
+      await signOut(customerAuth);
+      throw new Error('Customer profile পাওয়া যায়নি।');
+    }
+    const c = snap.data();
+    if (c.status !== 'Approved' || !c.customerId) {
+      await signOut(customerAuth);
+      activeCustomer = null;
+      updateCustomerUI();
+      $('customerIdentity').textContent = '';
+      $('customerMsg').textContent = c.status === 'Rejected'
+        ? 'আপনার Request বাতিল হয়েছে।'
+        : 'আপনার Request এখনো Admin Approval অপেক্ষায় আছে।';
+      return;
+    }
+    activeCustomer = { uid: cred.user.uid, ...c };
+    updateCustomerUI();
+    $('customerMsg').textContent = 'Login সফল।';
+    $('customerIdentity').textContent = 'Customer ID: ' + c.customerId + ' | ' + c.name;
+  } catch (e) {
+    $('customerMsg').textContent = 'Login হয়নি: ' + e.message;
+  }
+};
+
+window.logoutCustomer = async () => {
+  await signOut(customerAuth);
+  activeCustomer = null;
+  updateCustomerUI();
+  $('customerMsg').textContent = 'Logout হয়েছে।';
+  $('customerIdentity').textContent = '';
+};
+
+window.toggleAdminMenu = () => {
+  const m = $('adminMenu');
+  m.style.display = m.style.display === 'none' ? 'flex' : 'none';
+};
+
+window.showAdminTab = id => {
+  ['ordersTab', 'productsTab', 'customersTab', 'sellTab'].forEach(x => $(x).classList.toggle('hide', x !== id));
+  if (id === 'ordersTab') {
+    renderTopCustomerRequests();
+    renderDashboardOrders();
+  }
+  if (id === 'productsTab') renderDashboardProducts();
+  if (id === 'customersTab') startCustomerDashboard();
+  if (id === 'sellTab') renderSellReport();
+};
+
+window.setOrderFilter = f => {
+  dashboardOrderFilter = f;
+  renderDashboardOrders();
+};
+
+function renderTopCustomerRequests() {
+  if (!$('topCustomerRequests')) return;
+  const pending = dashboardCustomers.filter(c => (c.status || 'Pending') === 'Pending');
+  $('topCustomerRequests').innerHTML = pending.length
+    ? pending.map(c => `
+        <div class="admin-item" style="padding:8px 0">
+          <span>
+            <b>${esc(c.name \vert{}\vert{} 'Customer')}</b> ·${esc(c.phone || '')}
+            <br><small>${esc(c.address || '')} · Status: Pending</small>
+          </span>
+          <span>
+            <button class="btn sm green" type="button" onclick="approveCustomer('${c.id}')">Approve</button>
+            <button class="btn sm red" type="button" onclick="rejectCustomer('${c.id}')">Reject</button>
+          </span>
+        </div>
+     
