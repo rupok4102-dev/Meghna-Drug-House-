@@ -10,12 +10,12 @@
 header{background:var(--navy2);padding:16px 4%;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--border)}
 .header-top,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1240px;margin:auto}
 header h1{margin:0;font-size:1.3rem}header small,.muted{color:#b8c8dc}
-.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--orange);color:white;font-weight:700;cursor:pointer}.btn.alt{background:white;color:var(--navy)}.btn.red{background:#dc2626}.btn.dark{background:var(--navy)}.btn.sm{padding:5px 9px;font-size:.8rem}.btn:disabled{opacity:.5}
+.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--orange);color:white;font-weight:700;cursor:pointer}.btn.alt{background:white;color:var(--navy)}.btn.red{background:#dc2626}.btn.dark{background:var(--navy)}.btn.green{background:#059669}.btn.sm{padding:5px 9px;font-size:.8rem}.btn:disabled{opacity:.5}
 .wrap{max-width:1240px;margin:auto;padding:18px 16px}.search{width:100%;padding:14px 18px;border-radius:28px;border:1px solid #2d527a;background:var(--navy3);color:white;font-size:1rem;margin-bottom:20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}.category{grid-column:1/-1;margin:15px 0}.category h2{border-left:5px solid var(--orange);padding-left:12px}
 .card{position:relative;background:var(--navy2);border:1px solid var(--border);border-radius:16px;overflow:hidden;padding-bottom:14px}.photo{height:180px;background:white;display:flex;align-items:center;justify-content:center;padding:8px}.photo img{width:100%;height:100%;object-fit:contain}.card h3{padding:0 12px;min-height:42px;font-size:.95rem}.buy{display:flex;align-items:center;justify-content:space-between;padding:0 12px}.price{font-size:1.15rem;font-weight:800}.old{text-decoration:line-through;color:#b8c8dc;font-size:.85rem}.plus{border:0;border-radius:50%;width:42px;height:42px;background:var(--orange);color:white;font-size:1.6rem;cursor:pointer}
 .panel,dialog{background:white;color:#172033;border:0;border-radius:15px;padding:18px}.panel{margin:18px 0}dialog{width:min(640px,94%);max-height:90vh;overflow:auto}dialog::backdrop{background:#0009}
-input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;color:#172033}.row input{flex:1;min-width:170px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.image-picker{display:flex;flex-direction:column;gap:8px}.preview{width:120px;height:120px;border:1px dashed #94a3b8;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#64748b;background:#f8fafc}.preview img{width:100%;height:100%;object-fit:contain}.admin-item{padding:10px 0;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#172033}.order-item-row{display:inline-flex;align-items:center;gap:6px;margin:3px 8px 3px 0;padding:3px 7px;background:#17395f;border-radius:6px}.hide{display:none!important}.empty{grid-column:1/-1;text-align:center;padding:25px;background:var(--navy2);border-radius:12px}.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--navy2);display:flex;justify-content:space-around;padding:10px;z-index:5}.bottom button{border:0;background:none;color:white;font-size:1rem;cursor:pointer}.bottom small{display:block;font-size:.7rem}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;color:#172033}.row input{flex:1;min-width:170px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.image-picker{display:flex;flex-direction:column;gap:8px}.preview{width:120px;height:120px;border:1px dashed #94a3b8;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#64748b;background:#f8fafc}.preview img{width:100%;height:100%;object-fit:contain}.admin-item{padding:12px 0;border-bottom:1px solid #294767;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#f3f7fc}.order-item-row{display:inline-flex;align-items:center;gap:6px;margin:3px 8px 3px 0;padding:3px 7px;background:#17395f;border-radius:6px}.add-item-box{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.add-item-box select,.add-item-box input{width:auto;flex:1;min-width:140px;padding:6px 8px;font-size:.85rem}.hide{display:none!important}.empty{grid-column:1/-1;text-align:center;padding:25px;background:var(--navy2);border-radius:12px}.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--navy2);display:flex;justify-content:space-around;padding:10px;z-index:5}.bottom button{border:0;background:none;color:white;font-size:1rem;cursor:pointer}.bottom small{display:block;font-size:.7rem}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:145px}.card h3{font-size:.88rem}.wrap{padding:12px}}
 </style>
 </head>
@@ -153,7 +153,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
   <textarea id="custaddress" rows="2" placeholder="ডেলিভারি ঠিকানা"></textarea>
   <p id="ordermsg"></p>
   <div class="row">
-    <button class="btn" type="button" onclick="submitOrder()">অর্ডার করুন</button>
+    <button class="btn" type="button" onclick="submitOrder()">অর্ডার করুন ও Invoice দেখুন</button>
     <button class="btn red" type="button" onclick="cartdialog.close()">বন্ধ</button>
   </div>
 </dialog>
@@ -219,7 +219,10 @@ function esc(s) {
 onSnapshot(collection(db, 'products'), snap => {
   productsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   renderProducts();
-  if (admin) renderDashboardProducts();
+  if (admin) {
+    renderDashboardProducts();
+    renderDashboardOrders();
+  }
 }, err => console.error('Products load error:', err));
 
 onAuthStateChanged(auth, user => {
@@ -355,6 +358,21 @@ window.removeCart = id => {
   openCart();
 };
 
+function buildInvoiceHtml(order) {
+  const items = Array.isArray(order.items) ? order.items : [];
+  return `
+    <h2>MEGHNA DRUG HOUSE</h2>
+    <p>INVOICE: ${esc(order.invoiceNo)}<br>DATE: ${esc(new Date(order.createdAt).toLocaleString('en-GB'))}${order.customerId ? `<br>Customer ID: ${esc(order.customerId)}` : ''}<br>Status: ${esc(order.status || 'Pending')}</p>
+    <p>Customer: ${esc(order.customer)}<br>Phone: ${esc(order.phone)}<br>Address: ${esc(order.address)}</p>
+    <table border="1" cellpadding="7" cellspacing="0" width="100%">
+      <tr><th>#</th><th>Item</th><th>Price</th><th>Qty</th><th>Total</th></tr>
+      ${items.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>BDT ${Number(x.price || 0).toFixed(2)}</td><td>${x.qty}</td><td>BDT ${(Number(x.price || 0) * Number(x.qty || 1)).toFixed(2)}</td></tr>`).join('')}
+      <tr><th colspan="4">Grand Total</th><th>BDT ${Number(order.total || 0).toFixed(2)}</th></tr>
+    </table>
+    <p>Thank you for shopping with Meghna Drug House.</p>
+  `;
+}
+
 window.submitOrder = async () => {
   if (!cart.length) return alert('কার্ট খালি');
   const customer = $('custname').value.trim();
@@ -378,17 +396,10 @@ window.submitOrder = async () => {
     await addDoc(collection(db, 'orders'), order);
     cart = [];
     saveCart();
-    $('invoiceContent').innerHTML = `
-      <h2>MEGHNA DRUG HOUSE</h2>
-      <p>INVOICE: ${esc(order.invoiceNo)}<br>DATE: ${new Date().toLocaleString('en-GB')}${order.customerId ? `<br>Customer ID: ${esc(order.customerId)}` : ''}</p>
-      <p>Customer: ${esc(customer)}<br>Phone: ${esc(phone)}<br>Address: ${esc(address)}</p>
-      <table border="1" cellpadding="7" cellspacing="0" width="100%">
-        <tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th></tr>
-        ${order.items.map(x => `<tr><td>${esc(x.name)}</td><td>${x.price}</td><td>${x.qty}</td><td>${x.price * x.qty}</td></tr>`).join('')}
-        <tr><th colspan="3">Grand Total</th><th>BDT ${order.total}</th></tr>
-      </table>
-      <p>Thank you for shopping with Meghna Drug House.</p>
-    `;
+    $('custname').value = '';
+    $('custphone').value = '';
+    $('custaddress').value = '';
+    $('invoiceContent').innerHTML = buildInvoiceHtml(order);
     $('cartdialog').close();
     $('invoicedialog').showModal();
   } catch (e) {
@@ -399,7 +410,7 @@ window.submitOrder = async () => {
 window.printInvoice = () => {
   const w = window.open('', '_blank');
   if (!w) return alert('Pop-up allow করুন');
-  w.document.write('<html><head><title>Invoice</title></head><body>' + $('invoiceContent').innerHTML + '</body></html>');
+  w.document.write('<html><head><title>Invoice - Meghna Drug House</title></head><body>' + $('invoiceContent').innerHTML + '</body></html>');
   w.document.close();
   w.print();
 };
@@ -634,33 +645,91 @@ window.renderDashboardOrders = () => {
     [o.invoiceNo, o.customer, o.phone, o.customerId].join(' ').toLowerCase().includes(q)
   );
 
+  const productOptions = productsData.map(p => {
+    const unitPrice = Number(p.price ?? p.mrp ?? 0);
+    return `<option value="${esc(p.id)}">${esc(p.name)} (৳${unitPrice.toFixed(0)})</option>`;
+  }).join('');
+
   $('dashboardOrders').innerHTML = rows.map(o => {
     const items = Array.isArray(o.items) ? o.items : [];
     return `
-      <div class="admin-item" style="color:#f3f7fc;border-color:#294767">
-        <span>
+      <div class="admin-item">
+        <div style="flex:1;min-width:260px">
           <b>${esc(o.invoiceNo || o.id)} · ${esc(o.customer || '')}</b> · ৳${Number(o.total || 0).toFixed(2)}
           ${o.customerId ? `<br><small>Customer ID: ${esc(o.customerId)}</small>` : ''}
           <br><small>${esc(o.phone || '')} · ${esc(o.createdAt || '')}</small>
-          <br><small>${items.length
-            ? items.map((x, idx) => `<span class="order-item-row">${esc(x.name)} × ${x.qty} <button class="btn red sm" type="button" title="Remove Item" onclick="deleteOrderItem('${o.id}', ${idx})">×</button></span>`).join('')
-            : 'কোনো Item নেই'
-          }</small>
-          <br><label>Status:
-            <select onchange="updateOrderStatus('${o.id}', this.value)">
-              <option ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
-              <option ${o.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
-              <option ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
-              <option ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
-              <option ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
-              <option ${o.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+          <div style="margin-top:6px">
+            ${items.length
+              ? items.map((x, idx) => `<span class="order-item-row">${esc(x.name)} × ${x.qty} <button class="btn red sm" type="button" title="Delete Item" onclick="deleteOrderItem('${o.id}', ${idx})">×</button></span>`).join('')
+              : '<small>কোনো Item নেই</small>'
+            }
+          </div>
+          <div class="add-item-box">
+            <select id="addProdSelect_${esc(o.id)}">
+              <option value="">-- পণ্য যোগ করুন --</option>
+              ${productOptions}
             </select>
-          </label>
-        </span>
-        <button class="btn red" type="button" onclick="adminDeleteOrder('${o.id}')">Delete</button>
+            <input id="addProdQty_${esc(o.id)}" type="number" min="1" value="1" style="max-width:75px">
+            <button class="btn green sm" type="button" onclick="addOrderItem('${o.id}')">+ Add Item</button>
+          </div>
+          <div style="margin-top:8px">
+            <label>Status:
+              <select style="width:auto;display:inline-block" onchange="updateOrderStatus('${o.id}', this.value)">
+                <option ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                <option ${o.status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                <option ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
+                <option ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+                <option ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                <option ${o.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <button class="btn red" type="button" onclick="adminDeleteOrder('${o.id}')">Delete Order</button>
       </div>
     `;
   }).join('') || '<p>কোনো Order পাওয়া যায়নি।</p>';
+};
+
+window.addOrderItem = async orderId => {
+  if (!admin) return alert('Admin permission প্রয়োজন');
+  const order = dashboardOrderDocs.find(o => o.id === orderId);
+  if (!order) return;
+
+  const prodId = $('addProdSelect_' + orderId)?.value;
+  const qty = Math.max(1, Number($('addProdQty_' + orderId)?.value || 1));
+  const prod = productsData.find(p => p.id === prodId);
+  if (!prod) return alert('দয়া করে একটি পণ্য নির্বাচন করুন');
+
+  const currentItems = Array.isArray(order.items) ? [...order.items] : [];
+  const existingIdx = currentItems.findIndex(x => x.id === prod.id);
+  const unitPrice = Number(prod.price ?? prod.mrp ?? 0);
+
+  if (existingIdx >= 0) {
+    currentItems[existingIdx] = {
+      ...currentItems[existingIdx],
+      qty: Number(currentItems[existingIdx].qty || 0) + qty
+    };
+  } else {
+    currentItems.push({
+      id: prod.id,
+      name: prod.name,
+      price: unitPrice,
+      qty
+    });
+  }
+
+  const newTotal = currentItems.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
+
+  try {
+    await updateDoc(doc(db, 'orders', orderId), {
+      items: currentItems,
+      total: Number(newTotal.toFixed(2)),
+      updatedAt: new Date().toISOString()
+    });
+  } catch (e) {
+    alert('Item add হয়নি: ' + e.message);
+  }
 };
 
 window.deleteOrderItem = async (orderId, itemIndex) => {
@@ -713,7 +782,7 @@ function renderMonthlyTotals() {
     totals[k] = (totals[k] || 0) + Number(o.total || 0);
   });
   $('monthlyTotals').innerHTML = Object.keys(totals).sort().reverse().map(k => `
-    <div class="admin-item" style="color:#f3f7fc"><b>${k}</b><b>৳${totals[k].toFixed(2)}</b></div>
+    <div class="admin-item"><b>${k}</b><b>৳${totals[k].toFixed(2)}</b></div>
   `).join('') || '<p>এখনও Delivered Order নেই।</p>';
 }
 
@@ -725,7 +794,7 @@ window.renderDashboardProducts = () => {
     (p.category || '').toLowerCase().includes(q)
   );
   $('dashboardProducts').innerHTML = rows.map(p => `
-    <div class="admin-item" style="color:#f3f7fc;border-color:#294767">
+    <div class="admin-item">
       <span>
         <b>${esc(p.name)}</b> <small>(${esc(p.category || '')})</small><br>
         ${p.image ? `<img src="${esc(p.image)}" style="width:55px;height:55px;object-fit:contain;background:#fff;border-radius:6px;padding:3px;margin:4px 0"><br>` : ''}
@@ -748,7 +817,7 @@ window.renderDashboardCustomers = () => {
   $('dashboardCustomers').innerHTML = rows.map(c => {
     const statusLabel = c.status || (c.customerId ? 'Approved' : 'Pending');
     return `
-      <div class="admin-item" style="color:#f3f7fc;border-color:#294767">
+      <div class="admin-item">
         <span>
           <b>${esc(c.name || 'Customer')}</b> · ${esc(c.phone || '')}<br>
           <small>ID: ${esc(c.customerId || 'Not Assigned')} · ${esc(c.email || '')} · Status: ${esc(statusLabel)}</small>
