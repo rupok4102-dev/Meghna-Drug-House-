@@ -19,7 +19,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
 .badge{display:inline-block;padding:3px 9px;border-radius:12px;font-size:.78rem;font-weight:700;background:#e2e8f0;color:#1e293b}
 .badge.Pending{background:#fef3c7;color:#92400e}.badge.Confirmed{background:#dbeafe;color:#1e40af}.badge.Delivered{background:#d1fae5;color:#065f46}.badge.Cancelled{background:#fee2e2;color:#991b1b}
 .box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin:10px 0}
-.admin-search{background:#eef4ff;border:2px solid #9bb7df;margin:12px 0 16px}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.admin-tabs .btn{background:#e2e8f0;color:#172033}.admin-tabs .btn.active{background:#102b4b;color:#fff}.admin-section{padding:12px;border:1px solid #dbe3ee;border-radius:12px;margin:12px 0}.admin-customer{padding:12px;border-bottom:1px solid #e2e8f0;color:#172033}.admin-customer:last-child{border-bottom:0}
+.admin-search{background:#eef4ff;border:2px solid #9bb7df;margin:12px 0 16px}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.admin-tabs .btn{background:#e2e8f0;color:#172033}.admin-tabs .btn.active{background:#102b4b;color:#fff}.admin-section{padding:12px;border:1px solid #dbe3ee;border-radius:12px;margin:12px 0}.admin-customer{padding:12px;border-bottom:1px solid #e2e8f0;color:#172033}.admin-customer:last-child{border-bottom:0}.dash-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}.dash-card{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:12px;padding:14px;color:#172033}.dash-card b{display:block;font-size:1.35rem;margin-top:5px}.history-note{font-size:.85rem;color:#64748b}
 #recaptcha-container{margin:10px 0;min-height:10px}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:145px}.card h3{font-size:.88rem}.wrap{padding:12px}}
 </style>
@@ -31,17 +31,25 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
     <div class="row" style="margin:0">
       <button id="custNavBtn" class="btn alt" onclick="openCustomerModal()">👤 Account</button>
       <button class="btn alt" onclick="openCart()">🛒 Cart <span id="cartcount">0</span></button>
-      <button class="btn alt" onclick="showAdmin()">Admin</button>
+      <button id="adminNavBtn" class="btn alt hide" onclick="showAdmin()">Admin</button>
     </div>
   </div>
 </header>
 
 <main class="wrap">
-  <input id="search" class="search" placeholder="পণ্য খুঁজুন..." oninput="renderProducts()">
-  <div id="products" class="grid"></div>
+  <section id="storefront">
+    <input id="search" class="search" placeholder="পণ্য খুঁজুন..." oninput="renderProducts()">
+    <div id="products" class="grid"></div>
+  </section>
 
   <section id="admin" class="panel hide">
-    <div class="row"><h2>Admin Panel</h2><button class="btn dark" onclick="goHome()">স্টোরে ফিরুন</button></div>
+    <div class="row"><h2>📊 Admin Dashboard</h2><button class="btn dark" onclick="goHome()">স্টোরে ফিরুন</button></div>
+      <div class="dash-cards">
+        <div class="dash-card">মোট Customer<b id="dashCustomerCount">0</b></div>
+        <div class="dash-card">মোট Product<b id="dashProductCount">0</b></div>
+        <div class="dash-card">মোট Order<b id="dashOrderCount">0</b></div>
+        <div class="dash-card">Delivered বিক্রি<b id="dashDeliveredAmount">৳0</b></div>
+      </div>
     <div id="login">
       <p>Admin লগইন (Firebase Authentication)</p>
       <div class="row">
@@ -116,6 +124,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
         <button id="tabConfirmed" class="btn sm alt" style="border:1px solid #cbd5e1" onclick="setOrderTab('Confirmed')">Confirmed (<span id="countConfirmed">0</span>)</button>
         <button id="tabDelivered" class="btn sm alt" style="border:1px solid #cbd5e1" onclick="setOrderTab('Delivered')">Delivered (<span id="countDelivered">0</span>)</button>
         <button id="tabCancelled" class="btn sm alt" style="border:1px solid #cbd5e1" onclick="setOrderTab('Cancelled')">Cancelled (<span id="countCancelled">0</span>)</button>
+        <button id="tabAll" class="btn sm alt" style="border:1px solid #cbd5e1" onclick="setOrderTab('All')">📚 Order History (<span id="countAll">0</span>)</button>
       </div>
       <div id="orders"></div>
       </section>
@@ -179,7 +188,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
   <button type="button" onclick="goProducts()">▦<small>Products</small></button>
   <button type="button" onclick="openCart()">🛒<small>Cart</small></button>
   <button type="button" onclick="openCustomerModal()">👤<small>Account</small></button>
-  <button type="button" onclick="showAdmin()">⚙<small>Admin</small></button>
+  <button id="adminBottomBtn" class="hide" type="button" onclick="showAdmin()">⚙<small>Admin</small></button>
 </nav>
 
 <script type="module">
@@ -210,11 +219,12 @@ const $=id=>document.getElementById(id);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function generateCustomerId(){return `MDH-C-${Math.floor(100000+Math.random()*900000)}`;}
 
-window.goHome=()=>{$('admin').classList.add('hide');window.scrollTo(0,0);};
-window.goProducts=()=>{$('admin').classList.add('hide');$('products').scrollIntoView({behavior:'smooth'});};
+window.goHome=()=>{$('admin').classList.add('hide');$('storefront').classList.remove('hide');window.scrollTo(0,0);};
+window.goProducts=()=>{$('admin').classList.add('hide');$('storefront').classList.remove('hide');$('products').scrollIntoView({behavior:'smooth'});};
 
 onSnapshot(collection(db,'products'),snap=>{
   productsData=snap.docs.map(d=>({id:d.id,...d.data()}));
+  if($('dashProductCount'))$('dashProductCount').textContent=productsData.length;
   renderProducts();
   if(admin){renderAdminProducts();if(activeAdminOrderId&&!$('adminOrderEditor').classList.contains('hide'))renderAdminOrderEditor(activeAdminOrderId);}
 },err=>{
@@ -225,6 +235,7 @@ onSnapshot(collection(db,'products'),snap=>{
 onAuthStateChanged(auth,async user=>{
   if(!user){
     admin=false;currentCustomer=null;
+    $('adminNavBtn').classList.add('hide');$('adminBottomBtn').classList.add('hide');
     $('login').classList.remove('hide');$('admininside').classList.add('hide');
     $('custNavBtn').textContent='👤 Account';
     $('custAuthView').classList.remove('hide');$('custDashView').classList.add('hide');
@@ -237,17 +248,20 @@ onAuthStateChanged(auth,async user=>{
   try{
     if(ADMIN_UIDS.includes(user.uid)){
       currentCustomer=null;admin=true;
+      $('adminNavBtn').classList.remove('hide');$('adminBottomBtn').classList.remove('hide');
       $('login').classList.add('hide');$('admininside').classList.remove('hide');
       $('custNavBtn').textContent='👤 Account';
-      renderAdminProducts();loadOrders();loadCustomers();showAdminSection('orders');
+      renderAdminProducts();loadOrders();loadCustomers();showAdminSection('customers');setOrderTab('Pending');
     }else{
       const profileSnap=await getDoc(doc(db,'customers',user.uid));
       if(profileSnap.exists()){
         currentCustomer={uid:user.uid,...profileSnap.data()};admin=false;
+        $('adminNavBtn').classList.add('hide');$('adminBottomBtn').classList.add('hide');
         $('login').classList.remove('hide');$('admininside').classList.add('hide');
         $('custNavBtn').textContent='👤 '+currentCustomer.customerId;showCustomerDashboard();
       }else{
         currentCustomer=null;admin=false;
+        $('adminNavBtn').classList.add('hide');$('adminBottomBtn').classList.add('hide');
         $('login').classList.remove('hide');$('admininside').classList.add('hide');
         $('custAuthView').classList.remove('hide');$('custDashView').classList.add('hide');
       }
@@ -355,6 +369,7 @@ window.verifyCustomerOTP=async()=>{
     }
 
     admin=false;
+    $('adminNavBtn').classList.add('hide');$('adminBottomBtn').classList.add('hide');
     showCustomerDashboard();
     $('custNavBtn').textContent='👤 '+currentCustomer.customerId;
     $('custAuthMsg').textContent='';
@@ -493,7 +508,7 @@ window.printInvoice=()=>{
 };
 
 // ADMIN
-window.showAdmin=()=>{$('admin').classList.toggle('hide');if(!$('admin').classList.contains('hide'))$('admin').scrollIntoView({behavior:'smooth'});};
+window.showAdmin=()=>{if(!admin){alert('শুধু অনুমোদিত Admin এই Panel দেখতে পারবেন।');return;}const opening=$('admin').classList.contains('hide');$('admin').classList.toggle('hide',!opening);$('storefront').classList.toggle('hide',opening);if(opening)$('admin').scrollIntoView({behavior:'smooth'});else window.scrollTo(0,0);};
 window.loginAdmin=async()=>{
   try{
     const result=await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);
@@ -503,7 +518,7 @@ window.loginAdmin=async()=>{
     $('loginmsg').textContent='';
   }catch(e){$('loginmsg').textContent='Admin Login হয়নি: '+(e.code||e.message);}
 };
-window.logoutAdmin=async()=>{if(customersUnsub){customersUnsub();customersUnsub=null;}await signOut(auth);};
+window.logoutAdmin=async()=>{if(customersUnsub){customersUnsub();customersUnsub=null;}await signOut(auth);$('admin').classList.add('hide');$('storefront').classList.remove('hide');window.scrollTo(0,0);};
 
 function preview(src){$('imagepreview').innerHTML=src?`<img src="${esc(src)}" alt="Preview">`:'ছবির Preview';}
 window.handleImageUrlInput=()=>{const url=$('pimageurl').value.trim();currentImageUrl=url;preview(url);$('imagehint').textContent=url?'Image URL সেট করা হয়েছে':'সরাসরি ছবির URL দিন';};
@@ -552,7 +567,7 @@ window.deleteProduct=async id=>{if(confirm('পণ্যটি মুছে ফ�
 
 window.setOrderTab=tab=>{
   activeOrderTab=tab;
-  ['Pending','Confirmed','Delivered','Cancelled'].forEach(st=>{
+  ['Pending','Confirmed','Delivered','Cancelled','All'].forEach(st=>{
     const btn=$('tab'+st);if(!btn)return;
     if(st===tab){btn.classList.remove('alt');btn.style.border='';}
     else{btn.classList.add('alt');btn.style.border='1px solid #cbd5e1';}
@@ -567,9 +582,12 @@ function renderAdminOrders(){
     if(st==='Delivered')deliveredTotal+=Number(o.total??(o.items||[]).reduce((s,x)=>s+Number(x.price||0)*Number(x.qty||0),0));
   });
   $('deliveredTotalAmount').textContent='৳'+deliveredTotal.toFixed(0);
-  ['Pending','Confirmed','Delivered','Cancelled'].forEach(st=>{$('count'+st).textContent=counts[st];});
+  if($('dashDeliveredAmount'))$('dashDeliveredAmount').textContent='৳'+deliveredTotal.toFixed(0);
+  if($('dashOrderCount'))$('dashOrderCount').textContent=ordersData.length;
+  ['Pending','Confirmed','Delivered','Cancelled','All'].forEach(st=>{$('count'+st).textContent=counts[st];});
+  $('countAll').textContent=ordersData.length;
   const term=($('adminOrderListSearch')?.value||'').trim().toLowerCase();
-  const filtered=ordersData.filter(o=>(o.status||'Pending')===activeOrderTab && [o.invoiceNo,o.customer,o.phone,o.customerId,o.address].some(v=>String(v||'').toLowerCase().includes(term)));
+  const filtered=ordersData.filter(o=>(activeOrderTab==='All'||(o.status||'Pending')===activeOrderTab) && [o.invoiceNo,o.customer,o.phone,o.customerId,o.address].some(v=>String(v||'').toLowerCase().includes(term)));
   $('orders').innerHTML=filtered.map(o=>{
     const st=o.status||'Pending',custId=o.customerId||'GUEST';
     return `<div class="admin-item"><div><b>${esc(o.invoiceNo||'')}</b> <span class="badge ${esc(st)}">${esc(st)}</span> · <small>Customer ID: <b>${esc(custId)}</b></small><br>
@@ -578,7 +596,7 @@ function renderAdminOrders(){
     <option value="Pending" ${st==='Pending'?'selected':''}>Pending</option><option value="Confirmed" ${st==='Confirmed'?'selected':''}>Confirmed</option>
     <option value="Delivered" ${st==='Delivered'?'selected':''}>Delivered</option><option value="Cancelled" ${st==='Cancelled'?'selected':''}>Cancelled</option></select>
     <button class="btn sm" onclick="openAdminOrderEditor('${o.id}')">Edit Items</button><button class="btn sm dark" onclick="viewInvoiceById('${o.id}')">Invoice</button></div></div>`;
-  }).join('')||`<p style="color:#64748b">${activeOrderTab} অবস্থায় কোনো অর্ডার নেই।</p>`;
+  }).join('')||`<p style="color:#64748b">${activeOrderTab==='All'?'কোনো Order History নেই':activeOrderTab+' অবস্থায় কোনো অর্ডার নেই'}।</p>`;
 }
 
 window.showAdminSection=section=>{
@@ -594,6 +612,7 @@ function loadCustomers(){
   if(customersUnsub)customersUnsub();
   customersUnsub=onSnapshot(collection(db,'customers'),snap=>{
     customersData=snap.docs.map(d=>({uid:d.id,...d.data()}));
+    if($('dashCustomerCount'))$('dashCustomerCount').textContent=customersData.length;
     renderAdminCustomers();renderAdminSearch();
   },err=>{console.error('Customer list error:',err);$('adminCustomersList').textContent='Customer list লোড হয়নি: '+err.message;});
 }
