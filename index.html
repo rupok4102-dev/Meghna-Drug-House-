@@ -354,7 +354,7 @@ window.addCart = id => {
 window.openCart = () => {
   $('cartlist').innerHTML = cart.map(x => `
     <div class="row" style="padding:8px 0;border-bottom:1px solid #ddd">
-      <span>${esc(x.name)} — ৳${x.price} ×${x.qty}</span>
+      <span>${esc(x.name)} — ৳${x.price} × ${x.qty}</span>
       <button class="btn red" type="button" onclick="removeCart('${x.id}')">−</button>
     </div>
   `).join('') || 'কার্ট খালি';
@@ -381,8 +381,8 @@ function buildInvoiceHtml(order) {
   const dateText = new Date(order.deliveredAt || order.createdAt || Date.now()).toLocaleString('en-GB');
   return `
     <h2>MEGHNA DRUG HOUSE</h2>
-    <p>INVOICE: ${esc(order.invoiceNo)}<br>DATE:${esc(dateText)}${order.customerId ? `<br>Customer ID: ${esc(order.customerId)}` : ''}<br>Status: ${esc(order.status || 'Pending')}</p>
-    <p>Customer: ${esc(order.customer)}<br>Phone: ${esc(order.phone)}<br>Address:${esc(order.address)}</p>
+    <p>INVOICE: ${esc(order.invoiceNo)}<br>DATE: ${esc(dateText)}${order.customerId ? `<br>Customer ID: ${esc(order.customerId)}` : ''}<br>Status: ${esc(order.status || 'Pending')}</p>
+    <p>Customer: ${esc(order.customer)}<br>Phone: ${esc(order.phone)}<br>Address: ${esc(order.address)}</p>
     <table border="1" cellpadding="7" cellspacing="0" width="100%">
       <tr><th>#</th><th>Item</th><th>Price</th><th>Qty</th><th>Total</th></tr>
       ${items.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>BDT ${Number(x.price || 0).toFixed(2)}</td><td>${x.qty}</td><td>BDT ${(Number(x.price || 0) * Number(x.qty || 1)).toFixed(2)}</td></tr>`).join('')}
@@ -648,7 +648,7 @@ function renderTopCustomerRequests() {
     ? pending.map(c => `
         <div class="admin-item" style="padding:8px 0">
           <span>
-            <b>${esc(c.name \vert{}\vert{} 'Customer')}</b> ·${esc(c.phone || '')}
+            <b>${esc(c.name || 'Customer')}</b> · ${esc(c.phone || '')}
             <br><small>${esc(c.address || '')} · Status: Pending</small>
           </span>
           <span>
@@ -656,4 +656,171 @@ function renderTopCustomerRequests() {
             <button class="btn sm red" type="button" onclick="rejectCustomer('${c.id}')">Reject</button>
           </span>
         </div>
-     
+      `).join('')
+    : '<small class="muted">কোনো নতুন Customer Request নেই।</small>';
+}
+
+function startCustomerDashboard() {
+  if (!admin) return;
+  if (customerUnsub) customerUnsub();
+  customerUnsub = onSnapshot(collection(db, 'customers'), snap => {
+    dashboardCustomers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderTopCustomerRequests();
+    renderDashboardCustomers();
+  }, e => {
+    $('dashboardCustomers').textContent = 'Customer list load error: ' + e.message;
+  });
+}
+
+function loadOrders() {
+  startDashboardOrderListener();
+}
+
+function startDashboardOrderListener() {
+  if (!admin) return;
+  if (ordersUnsub) ordersUnsub();
+  ordersUnsub = onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc')), snap => {
+    dashboardOrderDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderDashboardOrders();
+    renderMonthlyTotals();
+    renderSellReport();
+  }, e => {
+    $('dashboardOrders').textContent = 'Order load error: ' + e.message;
+  });
+}
+
+window.renderDashboardOrders = () => {
+  if (!$('dashboardOrders')) return;
+  const q = ($('orderSearch')?.value || '').toLowerCase();
+  const rows = dashboardOrderDocs.filter(o =>
+    (dashboardOrderFilter === 'All' || (o.status || 'Pending') === dashboardOrderFilter) &&
+    [o.invoiceNo, o.customer, o.phone, o.customerId].join(' ').toLowerCase().includes(q)
+  );
+
+  const productOptions = productsData.map(p => {
+    const unitPrice = Number(p.price ?? p.mrp ?? 0);
+    return `<option value="${esc(p.id)}">${esc(p.name)} (৳${unitPrice.toFixed(0)})</option>`;
+  }).join('');
+
+  $('dashboardOrders').innerHTML = rows.map(o => {
+    const status = o.status || 'Pending';
+    const items = Array.isArray(o.items) ? o.items : [];
+    const deletedItems = Array.isArray(o.deletedItems) ? o.deletedItems : [];
+    const isConfirmed = status === 'Confirmed';
+    const isDelivered = status === 'Delivered';
+
+    let nextOptions = '';
+    if (status === 'Pending') {
+      nextOptions = `<option value="Pending" selected>Pending</option><option value="Confirmed">Confirmed</option><option value="Cancelled">Cancelled</option>`;
+    } else if (status === 'Confirmed') {
+      nextOptions = `<option value="Confirmed" selected>Confirmed</option><option value="Delivered">Delivered</option><option value="Cancelled">Cancelled</option>`;
+    } else if (status === 'Delivered') {
+      nextOptions = `<option value="Delivered" selected>Delivered</option>`;
+    } else {
+      nextOptions = `<option value="${esc(status)}" selected>${esc(status)}</option><option value="Pending">Pending</option>`;
+    }
+
+    return `
+      <div class="admin-item">
+        <div style="flex:1;min-width:260px">
+          <b>${esc(o.invoiceNo || o.id)} · ${esc(o.customer || '')}</b> · ৳${Number(o.total || 0).toFixed(2)}
+          ${o.customerId ? `<br><small>Customer ID: ${esc(o.customerId)}</small>` : ''}
+          <br><small>${esc(o.phone || '')} · Date: ${esc(new Date(o.deliveredAt || o.createdAt || Date.now()).toLocaleString('en-GB'))}</small>
+          <div style="margin-top:6px">
+            ${items.length
+              ? items.map((x, idx) => `
+                  <span class="order-item-row">
+                    ${esc(x.name)} × ${x.qty}${isConfirmed ? `<button class="btn red sm" type="button" title="Delete Item" onclick="deleteOrderItem('${o.id}', ${idx})">×</button>` : ''}
+                  </span>
+                `).join('')
+              : '<small>কোনো Item নেই</small>'
+            }
+          </div>
+          ${deletedItems.length ? `
+            <div style="margin-top:6px">
+              ${deletedItems.map(d => `<span class="deleted-badge">Deleted: ${esc(d.name)} × ${Number(d.qty || 1)}</span>`).join('')}
+            </div>
+          ` : ''}
+          ${isConfirmed ? `
+            <div class="add-item-box">
+              <select id="addProdSelect_${esc(o.id)}">
+                <option value="">-- পণ্য যোগ করুন --</option>
+                ${productOptions}
+              </select>
+              <input id="addProdQty_${esc(o.id)}" type="number" min="1" value="1" style="max-width:75px">
+              <button class="btn green sm" type="button" onclick="addOrderItem('${o.id}')">+ Add Item</button>
+            </div>
+          ` : ''}
+          <div style="margin-top:8px">
+            <label>Status:
+              <select style="width:auto;display:inline-block" onchange="updateOrderStatus('${o.id}', this.value)">
+                ${nextOptions}
+              </select>
+            </label>
+            ${isDelivered ? `<button class="btn blue sm" type="button" style="margin-left:8px" onclick="openOrderInvoice('${o.id}')">Invoice</button>` : ''}
+          </div>
+        </div>
+        <button class="btn red" type="button" onclick="adminDeleteOrder('${o.id}')">Delete Order</button>
+      </div>
+    `;
+  }).join('') || '<p>কোনো Order পাওয়া যায়নি।</p>';
+};
+
+window.addOrderItem = async orderId => {
+  if (!admin) return alert('Admin permission প্রয়োজন');
+  const order = dashboardOrderDocs.find(o => o.id === orderId);
+  if (!order) return;
+
+  const prodId = $('addProdSelect_' + orderId)?.value;
+  const qty = Math.max(1, Number($('addProdQty_' + orderId)?.value || 1));
+  const prod = productsData.find(p => p.id === prodId);
+  if (!prod) return alert('দয়া করে একটি পণ্য নির্বাচন করুন');
+
+  const currentItems = Array.isArray(order.items) ? [...order.items] : [];
+  const existingIdx = currentItems.findIndex(x => x.id === prod.id);
+  const unitPrice = Number(prod.price ?? prod.mrp ?? 0);
+
+  if (existingIdx >= 0) {
+    currentItems[existingIdx] = {
+      ...currentItems[existingIdx],
+      qty: Number(currentItems[existingIdx].qty || 0) + qty
+    };
+  } else {
+    currentItems.push({
+      id: prod.id,
+      name: prod.name,
+      price: unitPrice,
+      qty
+    });
+  }
+
+  const newTotal = currentItems.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
+
+  try {
+    await updateDoc(doc(db, 'orders', orderId), {
+      items: currentItems,
+      total: Number(newTotal.toFixed(2)),
+      updatedAt: new Date().toISOString()
+    });
+  } catch (e) {
+    alert('Item add হয়নি: ' + e.message);
+  }
+};
+
+window.deleteOrderItem = async (orderId, itemIndex) => {
+  if (!admin) return alert('Admin permission প্রয়োজন');
+  const order = dashboardOrderDocs.find(o => o.id === orderId);
+  if (!order || !Array.isArray(order.items)) return;
+  const target = order.items[itemIndex];
+  if (!target) return;
+  if (!confirm(`"${target.name}" (${target.qty}) আইটেমটি এই Order থেকে বাদ দেবেন?`)) return;
+
+  const updatedItems = order.items.filter((_, i) => i !== itemIndex);
+  const existingDeleted = Array.isArray(order.deletedItems) ? [...order.deletedItems] : [];
+  existingDeleted.push({
+    name: target.name,
+    qty: Number(target.qty || 1),
+    deletedAt: new Date().toISOString()
+  });
+
+  const newTotal = updatedItems
