@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071b34">
 <title>Meghna Drug House — Online Pharmacy & Healthcare</title>
 <style>
 :root{--navy:#071b34;--navy2:#102b4b;--navy3:#17395f;--orange:#ff7900;--border:#294767}
@@ -16,7 +15,6 @@ header h1{margin:0;font-size:1.3rem}header small,.muted{color:#b8c8dc}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}.category{grid-column:1/-1;margin:15px 0}.category h2{border-left:5px solid var(--orange);padding-left:12px}
 .card{position:relative;background:var(--navy2);border:1px solid var(--border);border-radius:16px;overflow:hidden;padding-bottom:14px}.photo{height:180px;background:white;display:flex;align-items:center;justify-content:center;padding:8px}.photo img{width:100%;height:100%;object-fit:contain}.card h3{padding:0 12px;min-height:42px;font-size:.95rem}.buy{display:flex;align-items:center;justify-content:space-between;padding:0 12px}.price{font-size:1.15rem;font-weight:800}.old{text-decoration:line-through;color:#b8c8dc;font-size:.85rem}.plus{border:0;border-radius:50%;width:42px;height:42px;background:var(--orange);color:white;font-size:1.6rem;cursor:pointer}
 .stock-out-badge{position:absolute;top:10px;right:10px;background:#dc2626;color:#fff;padding:4px 8px;border-radius:6px;font-size:.75rem;font-weight:800;z-index:2;letter-spacing:.3px}
-.low-stock-row{background:#2a1215;border:1px solid #dc2626;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .panel,dialog{background:white;color:#172033;border:0;border-radius:15px;padding:18px}.panel{margin:18px 0}dialog{width:min(760px,95%);max-height:90vh;overflow:auto}dialog::backdrop{background:#0009}
 input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;color:#172033}.row input{flex:1;min-width:170px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.image-picker{display:flex;flex-direction:column;gap:8px}.preview{width:120px;height:120px;border:1px dashed #94a3b8;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#64748b;background:#f8fafc}.preview img{width:100%;height:100%;object-fit:contain}.admin-item{padding:12px 0;border-bottom:1px solid #294767;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#f3f7fc}.order-item-row{display:inline-flex;align-items:center;gap:6px;margin:3px 8px 3px 0;padding:3px 7px;background:#17395f;border-radius:6px}.deleted-badge{display:inline-block;margin:3px 6px 3px 0;padding:3px 8px;background:#dc2626;color:#fff;border-radius:6px;font-size:.78rem;font-weight:700}.add-item-box{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.add-item-box select,.add-item-box input{width:auto;flex:1;min-width:140px;padding:6px 8px;font-size:.85rem}.sub-box{background:#0b223d;border:1px solid #294767;border-radius:10px;padding:12px;margin-bottom:14px}.sell-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.9rem}.sell-table th,.sell-table td{border:1px solid #294767;padding:8px;text-align:left}.sell-table th{background:#17395f}.grand-total-box{margin-top:12px;padding:12px;background:#17395f;border-left:5px solid var(--orange);border-radius:8px;font-size:1.05rem;font-weight:800}.hide{display:none!important}.empty{grid-column:1/-1;text-align:center;padding:25px;background:var(--navy2);border-radius:12px}.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--navy2);display:flex;justify-content:space-around;padding:10px;z-index:10;border-top:1px solid var(--border)}.bottom button{border:0;background:none;color:white;font-size:1rem;cursor:pointer}.bottom small{display:block;font-size:.7rem}
 .nav-drawer{position:fixed;top:0;left:0;bottom:0;width:270px;background:var(--navy2);border-right:1px solid var(--border);z-index:30;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:6px 0 24px #0009}
@@ -36,7 +34,6 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
       <div><h1>🌿 Meghna Drug House</h1><small>আপনার প্রয়োজনীয় পণ্য, সহজ অর্ডার</small></div>
     </div>
     <div class="row" style="margin:0">
-      <button class="btn green sm" type="button" onclick="triggerInstallApp()">📲 Install App</button>
       <button class="btn alt" type="button" onclick="openCart()">🛒 Cart <span id="cartcount">0</span></button>
       <button id="registerHeaderBtn" class="btn" type="button" onclick="openRegisterDialog()">Register</button>
       <button class="btn alt" type="button" onclick="showAdmin()">Admin</button>
@@ -49,7 +46,6 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
     <h3 style="margin:0">☰ মেনু</h3>
     <button class="btn red sm" type="button" onclick="toggleNavDrawer()" style="width:auto">✕</button>
   </div>
-  <button class="btn green" type="button" onclick="triggerInstallApp()">📲 Install App</button>
   <button class="btn" type="button" onclick="toggleNavDrawer();openRegisterDialog()">Register</button>
   <button class="btn alt" type="button" onclick="toggleNavDrawer();showAdmin()">Admin</button>
   <button class="btn green" type="button" onclick="toggleNavDrawer();openCustomerPortal()">Customer ID</button>
@@ -69,10 +65,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
   <section id="admin" class="panel hide">
     <div class="row">
       <h2>Admin Panel</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn green sm" type="button" onclick="triggerInstallApp()">📲 Install App</button>
-        <button class="btn dark" type="button" onclick="closeAdmin()">স্টোরে ফিরুন</button>
-      </div>
+      <button class="btn dark" type="button" onclick="closeAdmin()">স্টোরে ফিরুন</button>
     </div>
 
     <div id="login">
@@ -124,24 +117,13 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
 
         <div id="adminMenu" class="row" style="justify-content:flex-start;margin:12px 0;display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn" type="button" onclick="showAdminTab('ordersTab')">1. Order List</button>
-          <button class="btn" type="button" onclick="showAdminTab('productsTab')">2. Product List</button>
+          <button class="btn" type="button" onclick="showAdminTab('productsTab')">2. Product List & Stock</button>
           <button class="btn" type="button" onclick="showAdminTab('customersTab')">3. Customer List</button>
           <button class="btn green" type="button" onclick="showAdminTab('sellTab')">4. Sell</button>
           <button class="btn blue" type="button" onclick="showAdminTab('purchasesTab')">5. Product Purchases</button>
           <button class="btn" type="button" onclick="showAdminTab('returnTab')">6. Return Medicine</button>
           <button class="btn alt" type="button" onclick="showAdminTab('authorizeTab')">7. Authorize</button>
-          <button class="btn red" type="button" onclick="showAdminTab('stockTab')">Stock</button>
         </div>
-
-        <section id="stockTab" class="hide">
-          <h3>Stock Alerts & Inventory (স্টক ≤ 05 হলে Purchase Now)</h3>
-          <div id="lowStockAlertsBox" class="sub-box">
-            <h4 style="margin-top:0">Low Stock Alerts (05 বা তার কম)</h4>
-            <div id="lowStockAlertsList"></div>
-          </div>
-          <h4>সব পণ্যের Stock তালিকা</h4>
-          <div id="allStockList"></div>
-        </section>
 
         <section id="ordersTab">
           <div class="sub-box">
@@ -396,7 +378,6 @@ let ordersUnsub = null;
 let purchasesUnsub = null;
 let returnsUnsub = null;
 let customerOrdersUnsub = null;
-let deferredInstallPrompt = null;
 
 const $ = id => document.getElementById(id);
 function esc(s) {
@@ -404,51 +385,6 @@ function esc(s) {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
 }
-
-// PWA Install Prompt & Inline Manifest setup
-(function setupPwa() {
-  try {
-    const manifestObj = {
-      name: "Meghna Drug House",
-      short_name: "Meghna Drug",
-      start_url: "/",
-      display: "standalone",
-      background_color: "#071b34",
-      theme_color: "#071b34",
-      icons: [
-        {
-          src: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%23071b34'/><text x='50%' y='58%' dominant-baseline='middle' text-anchor='middle' font-size='96'>🌿</text></svg>",
-          sizes: "192x192",
-          type: "image/svg+xml"
-        }
-      ]
-    };
-    const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-    const link = document.createElement('link');
-    link.rel = 'manifest';
-    link.href = URL.createObjectURL(blob);
-    document.head.appendChild(link);
-  } catch (_) {}
-
-  window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-  });
-
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  }
-})();
-
-window.triggerInstallApp = async () => {
-  if (deferredInstallPrompt) {
-    deferredInstallPrompt.prompt();
-    await deferredInstallPrompt.userChoice.catch(() => {});
-    deferredInstallPrompt = null;
-  } else {
-    alert('App Install:\n• Android / PC Chrome: মেনু (⋮) বা Address Bar থেকে "Install app" / "Add to Home screen" চাপুন।\n• iPhone Safari: Share বাটনে ট্যাপ করে "Add to Home Screen" সিলেক্ট করুন।');
-  }
-};
 
 // Init Day 1-31 selector for Sell report
 for (let d = 1; d <= 31; d++) {
@@ -489,7 +425,6 @@ onSnapshot(collection(db, 'products'), snap => {
   if (admin) {
     renderDashboardProducts();
     renderDashboardOrders();
-    renderStockTab();
   }
 }, err => {
   console.error('Products load error:', err);
@@ -509,7 +444,6 @@ onAuthStateChanged(auth, user => {
   $('admininside').classList.toggle('hide', !admin);
   if (admin) {
     renderDashboardProducts();
-    renderStockTab();
     loadOrders();
     startCustomerDashboard();
     startPurchasesListener();
@@ -522,48 +456,6 @@ onAuthStateChanged(auth, user => {
     if (returnsUnsub) { returnsUnsub(); returnsUnsub = null; }
   }
 });
-
-// --- Stock Tab (<= 05 alert + Purchase Now) ---
-window.renderStockTab = () => {
-  if (!$('lowStockAlertsList') || !$('allStockList')) return;
-  const lowItems = productsData.filter(p => Number(p.stock ?? 0) <= 5);
-
-  $('lowStockAlertsList').innerHTML = lowItems.length
-    ? lowItems.map(p => {
-        const sVal = String(Number(p.stock ?? 0)).padStart(2, '0');
-        return `
-          <div class="low-stock-row">
-            <span><b>${esc(p.name)}</b> · <b style="color:#fca5a5">Stock ${sVal}</b></span>
-            <button class="btn green sm" type="button" onclick="quickPurchaseProduct('${p.id}')">Purchase Now</button>
-          </div>
-        `;
-      }).join('')
-    : '<small class="muted">কোনো আইটেমের Stock 05 বা তার নিচে নেই।</small>';
-
-  $('allStockList').innerHTML = productsData.map(p => {
-    const num = Number(p.stock ?? 0);
-    const sVal = num <= 99 ? String(num).padStart(2, '0') : String(num);
-    return `
-      <div class="admin-item">
-        <span><b>${esc(p.name)}</b> <small>(${esc(p.category || '')})</small> · <b>Stock ${sVal}</b></span>
-        <button class="btn blue sm" type="button" onclick="quickPurchaseProduct('${p.id}')">Purchase Now</button>
-      </div>
-    `;
-  }).join('') || '<p>কোনো পণ্য নেই।</p>';
-};
-
-window.quickPurchaseProduct = productId => {
-  const prod = productsData.find(p => p.id === productId);
-  if (!prod) return;
-  showAdminTab('purchasesTab');
-  if ($('purProdSelect')) $('purProdSelect').value = productId;
-  const mrp = Number(prod.mrp ?? prod.price ?? 0);
-  const idx = purchaseCart.findIndex(x => x.id === prod.id);
-  if (idx >= 0) purchaseCart[idx].qty += 1;
-  else purchaseCart.push({ id: prod.id, name: prod.name, mrp, qty: 1 });
-  renderPurchaseCart();
-  updatePurchaseStockPreview();
-};
 
 window.renderProducts = () => {
   const term = $('search').value.trim().toLowerCase();
@@ -1090,7 +982,7 @@ window.toggleAdminMenu = () => {
 };
 
 window.showAdminTab = id => {
-  ['ordersTab', 'productsTab', 'customersTab', 'sellTab', 'purchasesTab', 'returnTab', 'authorizeTab', 'stockTab'].forEach(x => $(x)?.classList.toggle('hide', x !== id));
+  ['ordersTab', 'productsTab', 'customersTab', 'sellTab', 'purchasesTab', 'returnTab', 'authorizeTab'].forEach(x => $(x)?.classList.toggle('hide', x !== id));
   if (id === 'ordersTab') {
     renderTopCustomerRequests();
     renderDashboardOrders();
@@ -1106,7 +998,6 @@ window.showAdminTab = id => {
   }
   if (id === 'returnTab') renderReturnMedicineList();
   if (id === 'authorizeTab') renderAuthorizePreview();
-  if (id === 'stockTab') renderStockTab();
 };
 
 window.setOrderFilter = f => {
@@ -1916,3 +1807,5 @@ renderProducts();
 </script>
 </body>
 </html>
+    
+    
