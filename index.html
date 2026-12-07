@@ -440,8 +440,6 @@ function setPurchaseCurrentMonth() {
   renderPurchasesHistory();
 }
 window.setPurchaseCurrentMonth = setPurchaseCurrentMonth;
-resetSellFiltersToCurrentMonth();
-setPurchaseCurrentMonth();
 
 window.toggleNavDrawer = () => $('navDrawer')?.classList.toggle('hide');
 
@@ -1280,6 +1278,10 @@ window.renderPurchasesHistory = () => {
   const rows = purchasesDocs.filter(p => (!ym || String(p.date || '').startsWith(ym)) && [p.invoiceNo, p.company].join(' ').toLowerCase().includes(q));
   $('purchasesHistoryList').innerHTML = rows.length ? rows.map(p => `<div class="admin-item"><div><b>${esc(p.invoiceNo)} · ${esc(p.company)}</b> · ${esc(p.date)}<br><small>MRP: ৳${Number(p.totalMrp || 0).toFixed(2)} · Paid: ৳${Number(p.collectedAmount || 0).toFixed(2)} · Margin: ${Number(p.percentDiscount || 0).toFixed(2)}%</small></div></div>`).join('') : '<p>কোনো Purchase রেকর্ড নেই।</p>';
 };
+
+// Initialize date filters only after their render functions are defined.
+resetSellFiltersToCurrentMonth();
+setPurchaseCurrentMonth();
 
 window.saveAuthorizeProfile = async () => {
   const name = $('authName').value.trim(), post = $('authPost').value.trim(), pic = $('authPic').value.trim();
