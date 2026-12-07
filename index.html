@@ -194,7 +194,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
           <h3>Sell — Delivered Orders Report</h3>
           <div class="filter-bar">
             <select id="sellDayFilter" onchange="renderSellReport()">
-              <option value="">দিন (১-৩১: সব দিন)</option>
+              <option value="">পুরো মাস (01–31)</option>
             </select>
             <select id="sellMonthFilter" onchange="renderSellReport()">
               <option value="">সব মাস</option>
@@ -217,7 +217,8 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
               <option value="2026" selected>2026</option>
               <option value="2027">2027</option>
             </select>
-            <button class="btn sm alt" type="button" onclick="resetSellFiltersToCurrentMonth()">ডিফল্ট ১ মাস</button>
+            <button class="btn sm alt" type="button" onclick="showWholeSellMonth()">পুরো মাস (01–31)</button>
+            <button class="btn sm alt" type="button" onclick="resetSellFiltersToCurrentMonth()">বর্তমান মাস</button>
             <button class="btn sm green" type="button" onclick="exportAllAccountingExcel()">Export Excel/CSV</button>
           </div>
           <div id="sellReportContainer"></div>
@@ -423,6 +424,12 @@ for (let d = 1; d <= 31; d++) {
   opt.textContent = `Day ${d}`;
   $('sellDayFilter')?.appendChild(opt);
 }
+
+window.showWholeSellMonth = () => {
+  // Keep the selected month/year and remove the day constraint (01–31).
+  if ($('sellDayFilter')) $('sellDayFilter').value = '';
+  renderSellReport();
+};
 
 function resetSellFiltersToCurrentMonth() {
   const now = new Date();
@@ -898,14 +905,44 @@ window.registerCustomer = async () => {
     return;
   }
   try {
-    const cred = await createUserWithEmailAndPassword(customerAuth, email, password);
-    await setDoc(doc(db, 'customers', cred.user.uid), {
-      name, phone, address, email, customerId: '', status: 'Pending', createdAt: new Date().toISOString()
-    });
+    let cred;
+    let alreadyExists = false;
+    try {
+      cred = await createUserWithEmailAndPassword(customerAuth, email, password);
+    } catch (createError) {
+      if (createError.code !== 'auth/email-already-in-use') throw createError;
+      // Auth account may have been created earlier even if saving the customer profile failed.
+      cred = await signInWithEmailAndPassword(customerAuth, email, password);
+      alreadyExists = true;
+    }
+
+    const customerRef = doc(db, 'customers', cred.user.uid);
+    const existingProfile = await getDoc(customerRef);
+    if (!existingProfile.exists()) {
+      await setDoc(customerRef, {
+        name, phone, address, email, customerId: '', status: 'Pending', createdAt: new Date().toISOString()
+      });
+      await signOut(customerAuth);
+      $('customerMsg').textContent = alreadyExists
+        ? 'আগের Auth account পাওয়া গেছে। Customer profile তৈরি করে Admin-এর কাছে নতুন Approval Request পাঠানো হয়েছে।'
+        : 'Registration Request Admin-এর কাছে পাঠানো হয়েছে। Approval হলে Customer ID চালু হবে।';
+      return;
+    }
+
+    const saved = existingProfile.data();
     await signOut(customerAuth);
-    $('customerMsg').textContent = 'Registration Request Admin-এর কাছে পাঠানো হয়েছে। Approval হলে Customer ID চালু হবে।';
+    if (saved.status === 'Approved' && saved.customerId) {
+      $('customerMsg').textContent = 'এই ফোন নম্বর দিয়ে আগেই Registration Approved হয়েছে। Customer Login ব্যবহার করুন।';
+    } else if (saved.status === 'Rejected') {
+      $('customerMsg').textContent = 'এই অ্যাকাউন্টের আগের Request Rejected ছিল। Admin-এর সঙ্গে যোগাযোগ করুন।';
+    } else {
+      $('customerMsg').textContent = 'আপনার Registration Request আগে থেকেই জমা আছে এবং Admin Approval অপেক্ষায় আছে। নতুন করে Register করার প্রয়োজন নেই।';
+    }
   } catch (e) {
-    $('customerMsg').textContent = 'Registration হয়নি: ' + e.message;
+    if (customerAuth.currentUser) await signOut(customerAuth).catch(() => {});
+    $('customerMsg').textContent = e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential'
+      ? 'এই ফোন নম্বরের Auth account আগে থেকেই আছে, কিন্তু Password মেলেনি। Customer Login-এর সঠিক Password দিন।'
+      : 'Registration সম্পন্ন হয়নি: ' + (e.message || 'Unknown error');
   }
 };
 
