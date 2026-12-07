@@ -486,7 +486,7 @@ function resetSellFiltersToCurrentMonth() {
   if ($('sellFromDate')) $('sellFromDate').value = ''; if ($('sellToDate')) $('sellToDate').value = '';
   if ($('sellMonthFilter')) $('sellMonthFilter').value = String(now.getMonth() + 1).padStart(2, '0');
   if ($('sellYearFilter')) $('sellYearFilter').value = String(now.getFullYear());
-  renderSellReport();
+  if (typeof window.renderSellReport === 'function') window.renderSellReport();
 }
 window.resetSellFiltersToCurrentMonth = resetSellFiltersToCurrentMonth;
 
@@ -494,7 +494,7 @@ function setPurchaseCurrentMonth() {
   const now = new Date();
   if ($('purMonthFilter')) $('purMonthFilter').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   if ($('purDate') && !$('purDate').value) $('purDate').value = now.toISOString().slice(0, 10);
-  renderPurchasesHistory();
+  if (typeof window.renderPurchasesHistory === 'function') window.renderPurchasesHistory();
 }
 window.setPurchaseCurrentMonth = setPurchaseCurrentMonth;
 resetSellFiltersToCurrentMonth();
@@ -1432,6 +1432,10 @@ window.renderPurchasesHistory = () => {
   const rows = purchasesDocs.filter(p => (!from || String(p.date||'') >= from) && (!to || String(p.date||'') <= to) && (!ym || String(p.date || '').startsWith(ym)) && [p.invoiceNo, p.company].join(' ').toLowerCase().includes(q));
   $('purchasesHistoryList').innerHTML = rows.length ? rows.map(p => `<div class="admin-item"><div><b>${esc(p.invoiceNo)} · ${esc(p.company)}</b> · ${esc(p.date)}<br><small>MRP: ৳${Number(p.totalMrp || 0).toFixed(2)} · Paid: ৳${Number(p.collectedAmount || 0).toFixed(2)} · Margin: ${Number(p.percentDiscount || 0).toFixed(2)}%</small></div></div>`).join('') : '<p>কোনো Purchase রেকর্ড নেই।</p>';
 };
+
+// Initialize report views only after their render functions are defined.
+window.renderSellReport();
+window.renderPurchasesHistory();
 
 window.saveAuthorizeProfile = async () => {
   const name = $('authName').value.trim(), post = $('authPost').value.trim(), pic = $('authPic').value.trim();
