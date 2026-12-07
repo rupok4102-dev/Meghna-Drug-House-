@@ -134,8 +134,14 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
 
         <section id="stockTab" class="hide">
           <h3>Stock Alerts & Inventory</h3>
+          <div class="sub-box">
+            <b>Google Sheets Auto Sync</b>
+            <p style="margin:6px 0;font-size:.9rem">Apps Script Web App URL দিন। এরপর Purchase, Sell, Cancel Restock ও Return Approval-এর প্রতিটি পরিবর্তন তারিখসহ Sheets-এ পাঠানো হবে।</p>
+            <div class="row" style="justify-content:flex-start"><input id="sheetsWebAppUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="max-width:560px"><button class="btn green sm" type="button" onclick="saveSheetsIntegration()">Save Sheets URL</button><button class="btn sm" type="button" onclick="testSheetsIntegration()">Test Sync</button></div>
+            <small id="sheetsSyncStatus" class="muted">URL সেট না করা থাকলে Google Sheets Sync বন্ধ থাকবে।</small>
+          </div>
           <div id="lowStockAlertsBox" class="sub-box">
-            <h4 style="margin-top:0">Low Stock Alerts (05 বা তার কম)</h4>
+            <h4 style="margin-top:0">Low Stock Alerts (02 বা তার কম)</h4>
             <div id="lowStockAlertsList"></div>
           </div>
           <h4>সব পণ্যের Stock তালিকা</h4>
@@ -151,9 +157,8 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
           <h3>Order Management</h3>
           <input id="orderSearch" placeholder="Search invoice / customer / phone..." oninput="renderDashboardOrders()">
           <div class="filter-bar">
-            <label>From <input id="orderFromDate" type="date" onchange="renderDashboardOrders()"></label>
-            <label>To <input id="orderToDate" type="date" onchange="renderDashboardOrders()"></label>
-            <button class="btn sm alt" type="button" onclick="clearDateRange('orderFromDate','orderToDate',renderDashboardOrders)">সব তারিখ</button>
+            <label>From <input id="orderFromDate" type="date" onchange="renderDashboardOrders()"></label><label>To <input id="orderToDate" type="date" onchange="renderDashboardOrders()"></label>
+            <button class="btn sm alt" type="button" onclick="$('orderFromDate').value='';$('orderToDate').value='';renderDashboardOrders()">সব তারিখ</button>
           </div>
           <div class="row" style="justify-content:flex-start;margin:10px 0">
             <button class="btn" type="button" onclick="setOrderFilter('All')">All</button>
@@ -169,9 +174,8 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
           <div id="cancelledArchiveBox" class="sub-box" style="margin-top:16px">
             <h3 style="margin-top:0">Cancelled Orders (Date-wise Archive & Restock)</h3>
             <div class="filter-bar">
-              <label>From <input id="cancelFromDate" type="date" onchange="renderCancelledArchive()"></label>
-              <label>To <input id="cancelToDate" type="date" onchange="renderCancelledArchive()"></label>
-              <button class="btn sm alt" type="button" onclick="clearDateRange('cancelFromDate','cancelToDate',renderCancelledArchive)">সব তারিখ</button>
+              <label>From <input id="cancelledFromDate" type="date" onchange="renderCancelledArchive()"></label><label>To <input id="cancelledToDate" type="date" onchange="renderCancelledArchive()"></label>
+              <button class="btn sm alt" type="button" onclick="$('cancelledFromDate').value='';$('cancelledToDate').value='';renderCancelledArchive()">সব তারিখ</button>
             </div>
             <div id="cancelledArchiveList"></div>
           </div>
@@ -195,10 +199,8 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
         <section id="sellTab" class="hide">
           <h3>Sell — Delivered Orders Report</h3>
           <div class="filter-bar">
-            <label>From <input id="sellFromDate" type="date" onchange="renderSellReport()"></label>
-            <label>To <input id="sellToDate" type="date" onchange="renderSellReport()"></label>
-            <select id="sellDayFilter" onchange="renderSellReport()">
-              <option value="">পুরো মাস (01–31)</option>
+            <label>From <input id="sellFromDate" type="date" onchange="renderSellReport()"></label><label>To <input id="sellToDate" type="date" onchange="renderSellReport()"></label><select id="sellDayFilter" onchange="renderSellReport()">
+              <option value="">দিন (১-৩১: সব দিন)</option>
             </select>
             <select id="sellMonthFilter" onchange="renderSellReport()">
               <option value="">সব মাস</option>
@@ -221,8 +223,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
               <option value="2026" selected>2026</option>
               <option value="2027">2027</option>
             </select>
-            <button class="btn sm alt" type="button" onclick="showWholeSellMonth()">পুরো মাস (01–31)</button>
-            <button class="btn sm alt" type="button" onclick="resetSellFiltersToCurrentMonth()">বর্তমান মাস</button>
+            <button class="btn sm alt" type="button" onclick="resetSellFiltersToCurrentMonth()">ডিফল্ট ১ মাস</button>
             <button class="btn sm green" type="button" onclick="exportAllAccountingExcel()">Export Excel/CSV</button>
           </div>
           <div id="sellReportContainer"></div>
@@ -272,16 +273,14 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
           <h4>Purchases History</h4>
           <div class="filter-bar">
             <input id="purSearch" placeholder="Search company / invoice / product..." oninput="renderPurchasesHistory()" style="max-width:260px">
-            <label>From <input id="purFromDate" type="date" onchange="renderPurchasesHistory()"></label>
-            <label>To <input id="purToDate" type="date" onchange="renderPurchasesHistory()"></label>
-            <button class="btn sm alt" type="button" onclick="setPurchaseCurrentMonth()">বর্তমান মাস</button>
+            <label>From <input id="purFromDate" type="date" onchange="renderPurchasesHistory()"></label><label>To <input id="purToDate" type="date" onchange="renderPurchasesHistory()"></label><input id="purMonthFilter" type="month" onchange="renderPurchasesHistory()">
+            <button class="btn sm alt" type="button" onclick="setPurchaseCurrentMonth()">১ তারিখ – পুরো মাস</button>
           </div>
           <div id="purchasesHistoryList"></div>
         </section>
 
         <section id="returnTab" class="hide">
-          <h3>Return Medicine (ফেরত ওষুধ ও স্টক অনুমোদন)</h3>
-          <div id="returnMedicineList"></div>
+          <h3>Return Medicine (ফেরত ওষুধ ও স্টক অনুমোদন)</h3><div class="filter-bar"><label>From <input id="returnFromDate" type="date" onchange="renderReturnMedicineList()"></label><label>To <input id="returnToDate" type="date" onchange="renderReturnMedicineList()"></label><button class="btn sm alt" type="button" onclick="$('returnFromDate').value='';$('returnToDate').value='';renderReturnMedicineList()">সব তারিখ</button></div><div id="returnMedicineList"></div>
         </section>
 
         <section id="authorizeTab" class="hide">
@@ -291,9 +290,8 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
             <input id="authPost" placeholder="পদবি (Post / Designation)">
             <input id="authPic" type="url" placeholder="Profile Picture URL">
           </div>
-          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-            <button id="saveAuthorizeBtn" class="btn green" type="button" onclick="saveAuthorizeProfile()">+ Add Authorize Profile</button>
-            <button id="cancelAuthorizeEditBtn" class="btn red hide" type="button" onclick="cancelAuthorizeEdit()">Cancel Edit</button>
+          <div style="margin-top:10px">
+            <button class="btn green" type="button" onclick="saveAuthorizeProfile()">Save Authorize Profile</button>
           </div>
           <div id="authorizeProfilePreview"></div>
         </section>
@@ -343,10 +341,10 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
   </div>
 </dialog>
 
-<dialog id="invoicedialog">
+<dialog id="invoicedialog" style="width:min(1000px,96vw);max-width:1000px">
   <div id="invoiceContent"></div>
   <div class="row" style="margin-top:12px">
-    <button class="btn" type="button" onclick="printInvoice()">Print / Save PDF</button>
+    <button class="btn" type="button" onclick="printInvoice()">PDF Invoice / Print</button>
     <button class="btn red" type="button" onclick="invoicedialog.close()">Close</button>
   </div>
 </dialog>
@@ -360,7 +358,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;bord
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, setDoc, getDoc, increment } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, where, setDoc, getDoc, increment, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword, browserLocalPersistence, setPersistence } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 
 const firebaseConfig = {
@@ -378,9 +376,8 @@ const db = getFirestore(app);
 const auth = getAuth(app);
 const customerApp = initializeApp(firebaseConfig, 'mdh-customer-auth');
 const customerAuth = getAuth(customerApp);
-// Use Firestore from the same Firebase app as Customer Auth.
-// This ensures Firestore Rules see the Customer UID, not the Admin app's auth state.
 const customerDb = getFirestore(customerApp);
+const customerPersistenceReady = setPersistence(customerAuth, browserLocalPersistence);
 const adminPersistenceReady = setPersistence(auth, browserLocalPersistence);
 
 let productsData = [];
@@ -394,8 +391,10 @@ let customerOrderDocs = [];
 let dashboardCustomers = [];
 let purchasesDocs = [];
 let returnDocs = [];
-let authorizeProfiles = [];
-let editingAuthorizeIndex = -1;
+let stockTransactionsDocs = [];
+let sheetsWebAppUrl = "";
+let stockTransactionsUnsub = null;
+let authorizeProfiles = []; let editingAuthorizeIndex = -1;
 let purchaseCart = [];
 let dashboardOrderFilter = 'All';
 let customerUnsub = null;
@@ -411,6 +410,52 @@ function esc(s) {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
 }
+
+async function syncStockEventToSheets(event) {
+  if (!sheetsWebAppUrl) return;
+  try {
+    await fetch(sheetsWebAppUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...event, date: event.date || new Date().toISOString(), source: 'Meghna Drug House' }) });
+    if ($('sheetsSyncStatus')) $('sheetsSyncStatus').textContent = 'Sync request পাঠানো হয়েছে · ' + new Date().toLocaleString('en-GB');
+  } catch (err) {
+    if ($('sheetsSyncStatus')) $('sheetsSyncStatus').textContent = 'Sheets Sync Error: ' + (err?.message || err);
+  }
+}
+
+async function recordStockMovement({ type, productId, productName, qtyIn = 0, qtyOut = 0, reference = '', amount = 0, date = new Date().toISOString() }) {
+  const product = productsData.find(p => p.id === productId);
+  const event = { date, type, productId: productId || '', productName: productName || product?.name || '', reference, qtyIn: Number(qtyIn || 0), qtyOut: Number(qtyOut || 0), currentStock: Number(product?.stock || 0), amount: Number(amount || 0), createdAt: new Date().toISOString() };
+  try { await addDoc(collection(db, 'stockTransactions'), event); } catch (e) { console.warn('Stock transaction log failed', e); }
+  await syncStockEventToSheets(event);
+}
+
+window.saveSheetsIntegration = async () => {
+  const url = $('sheetsWebAppUrl')?.value.trim() || '';
+  if (url && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:\?.*)?$/.test(url)) return alert('সঠিক Google Apps Script Web App URL দিন।');
+  await setDoc(doc(db, 'settings', 'integrations'), { sheetsWebAppUrl: url, updatedAt: new Date().toISOString() }, { merge: true });
+  sheetsWebAppUrl = url;
+  try { localStorage.setItem('mdh_sheets_webapp_url', url); } catch (_) {}
+  if ($('sheetsSyncStatus')) $('sheetsSyncStatus').textContent = url ? 'Google Sheets URL সংরক্ষণ হয়েছে।' : 'Google Sheets Sync বন্ধ করা হয়েছে।';
+  alert(url ? 'Google Sheets URL সংরক্ষণ হয়েছে।' : 'Sheets URL মুছে দেওয়া হয়েছে।');
+};
+
+window.testSheetsIntegration = async () => {
+  if (!sheetsWebAppUrl) return alert('আগে Apps Script Web App URL Save করুন।');
+  await syncStockEventToSheets({ type: 'TEST', productName: 'Connection Test', reference: 'MDH-SHEETS-TEST', qtyIn: 0, qtyOut: 0, amount: 0 });
+  alert('Test Sync request পাঠানো হয়েছে। Google Sheet-এ TEST row এসেছে কি না দেখুন।');
+};
+
+async function loadSheetsIntegration() {
+  try {
+    sheetsWebAppUrl = localStorage.getItem('mdh_sheets_webapp_url') || '';
+    const snap = await getDoc(doc(db, 'settings', 'integrations'));
+    if (snap.exists() && snap.data().sheetsWebAppUrl) sheetsWebAppUrl = snap.data().sheetsWebAppUrl;
+    if (sheetsWebAppUrl) localStorage.setItem('mdh_sheets_webapp_url', sheetsWebAppUrl);
+    if ($('sheetsWebAppUrl')) $('sheetsWebAppUrl').value = sheetsWebAppUrl;
+    if ($('sheetsSyncStatus')) $('sheetsSyncStatus').textContent = sheetsWebAppUrl ? 'Google Sheets Auto Sync প্রস্তুত।' : 'URL সেট না করা থাকলে Google Sheets Sync বন্ধ থাকবে।';
+  } catch (e) { console.warn('Could not load Sheets integration', e); }
+}
+
+loadSheetsIntegration();
 
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
@@ -431,23 +476,14 @@ for (let d = 1; d <= 31; d++) {
   const val = String(d).padStart(2, '0');
   const opt = document.createElement('option');
   opt.value = val;
-  opt.textContent = val;
+  opt.textContent = `Day ${d}`;
   $('sellDayFilter')?.appendChild(opt);
 }
-
-window.showWholeSellMonth = () => {
-  // Keep the selected month/year and remove the day constraint (01–31).
-  if ($('sellDayFilter')) $('sellDayFilter').value = '';
-  if ($('sellFromDate')) $('sellFromDate').value = '';
-  if ($('sellToDate')) $('sellToDate').value = '';
-  renderSellReport();
-};
 
 function resetSellFiltersToCurrentMonth() {
   const now = new Date();
   if ($('sellDayFilter')) $('sellDayFilter').value = '';
-  if ($('sellFromDate')) $('sellFromDate').value = '';
-  if ($('sellToDate')) $('sellToDate').value = '';
+  if ($('sellFromDate')) $('sellFromDate').value = ''; if ($('sellToDate')) $('sellToDate').value = '';
   if ($('sellMonthFilter')) $('sellMonthFilter').value = String(now.getMonth() + 1).padStart(2, '0');
   if ($('sellYearFilter')) $('sellYearFilter').value = String(now.getFullYear());
   renderSellReport();
@@ -456,28 +492,15 @@ window.resetSellFiltersToCurrentMonth = resetSellFiltersToCurrentMonth;
 
 function setPurchaseCurrentMonth() {
   const now = new Date();
-  if ($('purFromDate')) $('purFromDate').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
-  if ($('purToDate')) { const last = new Date(now.getFullYear(), now.getMonth()+1, 0); $('purToDate').value = `${last.getFullYear()}-${String(last.getMonth()+1).padStart(2,'0')}-${String(last.getDate()).padStart(2,'0')}`; }
+  if ($('purMonthFilter')) $('purMonthFilter').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   if ($('purDate') && !$('purDate').value) $('purDate').value = now.toISOString().slice(0, 10);
   renderPurchasesHistory();
 }
 window.setPurchaseCurrentMonth = setPurchaseCurrentMonth;
+resetSellFiltersToCurrentMonth();
+setPurchaseCurrentMonth();
 
 window.toggleNavDrawer = () => $('navDrawer')?.classList.toggle('hide');
-
-function datePart(value) {
-  if (!value) return '';
-  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0,10);
-  let d;
-  if (typeof value.toDate === 'function') d = value.toDate();
-  else if (typeof value === 'object' && typeof value.seconds === 'number') d = new Date(value.seconds*1000);
-  else d = new Date(value);
-  if (Number.isNaN(d.getTime())) return String(value).slice(0,10);
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-function isWithinDateRange(value, from, to) { const day=datePart(value); return !!day && (!from || day >= from) && (!to || day <= to); }
-window.clearDateRange = (fromId,toId,render) => { if ($(fromId)) $(fromId).value=''; if ($(toId)) $(toId).value=''; render(); };
-
 
 onSnapshot(collection(db, 'products'), snap => {
   productsData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -493,15 +516,7 @@ onSnapshot(collection(db, 'products'), snap => {
 });
 
 onSnapshot(doc(db, 'settings', 'authorize'), snap => {
-  if (snap.exists()) {
-    const data = snap.data();
-    // Backward compatible: migrate the previous single profile in memory.
-    authorizeProfiles = Array.isArray(data.profiles) ? data.profiles :
-      (data.name ? [{ id: 'legacy-' + (data.updatedAt || 'profile'), name: data.name, post: data.post || '', pic: data.pic || '' }] : []);
-    renderAuthorizePreview();
-  } else {
-    authorizeProfiles = [];
-    renderAuthorizePreview();
+  if (snap.exists()) { const data=snap.data(); authorizeProfiles=Array.isArray(data.profiles)?data.profiles:(data.name?[{name:data.name,post:data.post,pic:data.pic}]:[]); renderAuthorizePreview();
   }
 }, () => {});
 
@@ -517,23 +532,26 @@ onAuthStateChanged(auth, user => {
     startPurchasesListener();
     startReturnsListener();
     renderAuthorizePreview();
+    loadSheetsIntegration();
+    startStockTransactionsListener();
   } else {
     if (ordersUnsub) { ordersUnsub(); ordersUnsub = null; }
     if (customerUnsub) { customerUnsub(); customerUnsub = null; }
     if (purchasesUnsub) { purchasesUnsub(); purchasesUnsub = null; }
     if (returnsUnsub) { returnsUnsub(); returnsUnsub = null; }
+    if (stockTransactionsUnsub) { stockTransactionsUnsub(); stockTransactionsUnsub = null; }
   }
 });
 
 window.renderStockTab = () => {
   if (!$('lowStockAlertsList') || !$('allStockList')) return;
-  const lowItems = productsData.filter(p => Number(p.stock ?? 0) <= 5);
+  const lowItems = productsData.filter(p => Number(p.stock ?? 0) <= 2);
   $('lowStockAlertsList').innerHTML = lowItems.length
     ? lowItems.map(p => {
         const sVal = String(Number(p.stock ?? 0)).padStart(2, '0');
         return `<div class="low-stock-row"><span><b>${esc(p.name)}</b> · <b style="color:#fca5a5">Stock ${sVal}</b></span><button class="btn green sm" type="button" onclick="quickPurchaseProduct('${p.id}')">Purchase Now</button></div>`;
       }).join('')
-    : '<small class="muted">কোনো আইটেমের Stock 05 বা তার নিচে নেই।</small>';
+    : '<small class="muted">কোনো আইটেমের Stock 02 বা তার নিচে নেই।</small>';
 
   $('allStockList').innerHTML = productsData.map(p => {
     const num = Number(p.stock ?? 0);
@@ -587,7 +605,7 @@ window.renderProducts = () => {
               ${isOut ? `<div class="stock-out-badge">00 · Stock Out</div>` : ''}
               <div class="photo">
                 ${p.image
-                  ? `<img loading="lazy" src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.style.display='none';this.parentElement.insertAdjacentText('beforeend','💊')">`
+                  ? `<img loading="lazy" src="${esc(String(p.image).trim())}" alt="${esc(p.name)}" onerror="this.style.display='none';this.parentElement.insertAdjacentText('beforeend','💊')">`
                   : '<span style="font-size:2.5rem">💊</span>'}
               </div>
               <h3>${esc(p.name)}</h3>
@@ -648,7 +666,7 @@ window.addCart = id => {
       name: p.name,
       price: Number(p.price ?? p.mrp ?? 0),
       mrp: Number(p.mrp ?? p.price ?? 0),
-      discount: Number(p.discount || 0),
+      discount: Number(p.discount || 0), image: p.image || '',
       qty: 1
     });
   }
@@ -683,7 +701,6 @@ function buildInvoiceHtml(order) {
   const items = Array.isArray(order.items) ? order.items : [];
   const dateText = new Date(order.deliveredAt || order.createdAt || Date.now()).toLocaleString('en-GB');
   let mainMrpTotal = 0, totalDiscountAmt = 0, subtotalDiscountable = 0;
-
   const rowsHtml = items.map((x, i) => {
     const qty = Number(x.qty || 1);
     const prodRef = productsData.find(p => p.id === x.id);
@@ -692,35 +709,23 @@ function buildInvoiceHtml(order) {
     const lineMainMrp = mainMrpUnit * qty;
     const lineDiscAmt = lineMainMrp * (discPct / 100);
     const lineDiscountableMrp = Number(x.price ?? (mainMrpUnit - mainMrpUnit * (discPct / 100))) * qty;
-    mainMrpTotal += lineMainMrp;
-    totalDiscountAmt += lineDiscAmt;
-    subtotalDiscountable += lineDiscountableMrp;
-    return `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>${qty}</td><td>৳${mainMrpUnit.toFixed(2)}</td><td>${discPct.toFixed(1)}%</td><td>৳${lineDiscountableMrp.toFixed(2)}</td></tr>`;
+    mainMrpTotal += lineMainMrp; totalDiscountAmt += lineDiscAmt; subtotalDiscountable += lineDiscountableMrp;
+    return `<tr><td>${i+1}</td><td>${x.image ? `<img src="${esc(x.image)}" style="width:42px;height:42px;object-fit:contain;vertical-align:middle;margin-right:6px">` : ''}${esc(x.name)}</td><td>${qty}</td><td>৳${mainMrpUnit.toFixed(2)}</td><td>${discPct.toFixed(1)}%</td><td>৳${lineDiscountableMrp.toFixed(2)}</td></tr>`;
   }).join('');
-
   const finalSubtotal = items.length ? subtotalDiscountable : Number(order.total || 0);
-  return `
-    <h2>MEGHNA DRUG HOUSE</h2>
-    <p>INVOICE: ${esc(order.invoiceNo)}<br>DATE: ${esc(dateText)}${order.customerId ? `<br>Customer ID: ${esc(order.customerId)}` : ''}<br>Status: ${esc(order.status || 'Pending')}</p>
+  return `<h2>MEGHNA DRUG HOUSE</h2>
+    <p>INVOICE: ${esc(order.invoiceNo || order.id)}<br>DATE: ${esc(dateText)}${order.customerId ? `<br>Customer ID: ${esc(order.customerId)}` : ''}<br>Status: ${esc(order.status || 'Pending')}</p>
     <p>Customer: ${esc(order.customer)}<br>Phone: ${esc(order.phone)}<br>Address: ${esc(order.address)}</p>
-    <table border="1" cellpadding="7" cellspacing="0" width="100%">
-      <tr><th>#</th><th>Product Name</th><th>Qty</th><th>Main MRP</th><th>Discount (%)</th><th>Discountable MRP</th></tr>
-      ${rowsHtml}
-    </table>
-    <div style="margin-top:10px;line-height:1.7">
-      <div><b>Main MRP Total:</b> ৳${mainMrpTotal.toFixed(2)}</div>
-      <div><b>(-) Discount Amount:</b> -৳${totalDiscountAmt.toFixed(2)}</div>
-      <div style="font-size:1.08rem;border-top:1px solid #cbd5e1;padding-top:6px;margin-top:4px"><b>Subtotal (Discountable MRP):</b> ৳${finalSubtotal.toFixed(2)}</div>
-    </div>
-    ${authorizeProfiles.length ? `<div style="margin-top:14px;border-top:1px dashed #94a3b8;padding-top:10px"><small>Authorized By</small><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px">${authorizeProfiles.map(p => `<div style="display:flex;align-items:center;gap:8px">${p.pic ? `<img src="${esc(p.pic)}" style="width:42px;height:42px;border-radius:50%;object-fit:cover">` : ''}<div><b>${esc(p.name)}</b><br><small>${esc(p.post || 'Authorized')}</small></div></div>`).join('')}</div></div>` : ''}
-    <p>Thank you for shopping with Meghna Drug House.</p>
-  `;
+    <h3 style="margin:10px 0 6px">Invoice Items</h3>
+    <table border="1" cellpadding="7" cellspacing="0" width="100%"><tr><th>ITEM</th><th>Product Name</th><th>Qty</th><th>Main MRP</th><th>Discount (%)</th><th>Discountable MRP</th></tr>${rowsHtml}</table>
+    ${[...(order.deletedItems||[]),...(order.cancelledItems||[])].length ? `<h3 style="margin:14px 0 6px">Removed / Cancelled Items (Order History)</h3><table border="1" cellpadding="7" cellspacing="0" width="100%"><tr><th>ITEM</th><th>Product Name</th><th>Qty</th><th>Status</th><th>Date</th></tr>${[...(order.deletedItems||[]).map(d=>({...d,historyStatus:'Removed'})),...(order.cancelledItems||[]).map(d=>({...d,historyStatus:'Cancelled'}))].map((d,i)=>`<tr><td>${i+1}</td><td>${esc(d.name)}</td><td>${Number(d.qty||1)}</td><td>${esc(d.historyStatus||'Removed')}</td><td>${esc(String(d.date||'').slice(0,10))}</td></tr>`).join('')}</table>` : ''}<div style="margin-top:10px;line-height:1.7"><div><b>Main MRP Total:</b> ৳${mainMrpTotal.toFixed(2)}</div><div><b>(-) Discount Amount:</b> -৳${totalDiscountAmt.toFixed(2)}</div><div style="font-size:1.08rem;border-top:1px solid #cbd5e1;padding-top:6px;margin-top:4px"><b>Subtotal (Discountable MRP):</b> ৳${finalSubtotal.toFixed(2)}</div></div>
+    <p>Thank you for shopping with Meghna Drug House.</p><div style="margin-top:14px;text-align:center"><button class="btn" type="button" onclick="printInvoice()">⬇ Download PDF / Print Invoice</button></div>`;
 }
 
 window.openOrderInvoice = orderId => {
   const order = dashboardOrderDocs.find(o => o.id === orderId) || customerOrderDocs.find(o => o.id === orderId);
   if (!order) return;
-  $('invoiceContent').innerHTML = buildInvoiceHtml(order);
+  $('invoiceContent').innerHTML = buildInvoiceHtml(order) + (admin ? `<div class="sub-box" style="margin-top:14px"><b>Order Actions</b><div class="row" style="justify-content:flex-start;margin-top:8px">${['Pending','Confirmed','Delivering'].includes(order.status||'Pending') ? `<button class="btn red sm" type="button" onclick="cancelOrderFromInvoice('${order.id}')">Cancel Order</button>` : ''}</div>${['Pending','Confirmed'].includes(order.status||'Pending') && (order.items||[]).length ? `<b style="display:block;margin-top:10px">Cancel Individual Item</b><div>${(order.items||[]).map((it,i)=>`<div class="row"><span>${esc(it.name)} · Qty ${Number(it.qty||0)}</span><input id="invoiceCancel_${order.id}_${i}" type="number" min="1" max="${Number(it.qty||0)}" placeholder="Cancel Qty" style="max-width:110px"><button class="btn red sm" type="button" onclick="cancelOrderItem('${order.id}',${i})">Cancel Item</button></div>`).join('')}</div>` : ''}${['Delivering','Delivered'].includes(order.status||'') && (order.items||[]).length ? `<b style="display:block;margin-top:10px">Return Medicine</b><div>${(order.items||[]).map((it,i)=>`<div class="row"><span>${esc(it.name)} · Available ${Number(it.qty||0)}</span><input id="invoiceRet_${order.id}_${i}" type="number" min="1" max="${Number(it.qty||0)}" placeholder="Return Qty" style="max-width:110px"><button class="btn sm" type="button" onclick="submitReturnFromInvoice('${order.id}',${i})">Return</button></div>`).join('')}</div>` : ''}</div>` : '');
   $('invoicedialog').showModal();
 };
 
@@ -757,9 +762,13 @@ window.submitOrder = async () => {
     await addDoc(collection(db, 'orders'), order);
     for (const cItem of cart) {
       if (cItem.id) {
-        await updateDoc(doc(db, 'products', cItem.id), { stock: increment(-Number(cItem.qty || 1)) }).catch(() => {});
+        await updateDoc(doc(db, 'products', cItem.id), { stock: increment(-Number(cItem.qty || 1)) });
+        const p = productsData.find(x => x.id === cItem.id);
+        if (p) p.stock = Number(p.stock || 0) - Number(cItem.qty || 1);
+        await recordStockMovement({ type: 'SELL', productId: cItem.id, productName: cItem.name, qtyOut: cItem.qty, reference: order.invoiceNo, amount: Number(cItem.price || 0) * Number(cItem.qty || 1) });
       }
     }
+    renderStockTab();
     cart = [];
     saveCart();
     $('custname').value = '';
@@ -776,7 +785,7 @@ window.submitOrder = async () => {
 window.printInvoice = () => {
   const w = window.open('', '_blank');
   if (!w) return alert('Pop-up allow করুন');
-  w.document.write('<html><head><title>Invoice - Meghna Drug House</title></head><body>' + $('invoiceContent').innerHTML + '</body></html>');
+  w.document.write('<html><head><title>Invoice - Meghna Drug House</title><style>body{font-family:Arial,sans-serif;color:#111;padding:22px}table{border-collapse:collapse}th{background:#f1f5f9}img{max-width:42px}@media print{button,input{display:none!important}}</style></head><body>' + $('invoiceContent').innerHTML + '</body></html>');
   w.document.close();
   w.print();
 };
@@ -878,12 +887,8 @@ function updateCustomerUI() {
 
 function startCustomerOrdersListener() {
   if (customerOrdersUnsub) customerOrdersUnsub();
-  customerOrdersUnsub = onSnapshot(query(collection(db, 'orders'), orderBy('createdAt', 'desc')), snap => {
-    const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    customerOrderDocs = all.filter(o =>
-      (activeCustomer?.customerId && o.customerId === activeCustomer.customerId) ||
-      (activeCustomer?.phone && String(o.phone || '').replace(/\D/g, '') === String(activeCustomer.phone || '').replace(/\D/g, ''))
-    );
+  customerOrdersUnsub = onSnapshot(query(collection(db, 'orders'), where('customerUid', '==', activeCustomer.uid), orderBy('createdAt', 'desc')), snap => {
+    customerOrderDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     if ($('customerPortalDialog').open) renderCustomerPortalModal();
   }, () => {});
 }
@@ -905,7 +910,7 @@ function renderCustomerPortalModal() {
       <div><b>Customer ID:</b> ${esc(activeCustomer.customerId)} · <b>Status:</b> ${esc(activeCustomer.status || 'Approved')}</div>
       <div class="form" style="margin-top:10px">
         <input id="cpName" value="${esc(activeCustomer.name || '')}" placeholder="নাম">
-        <input id="cpPhone" value="${esc(activeCustomer.phone || '')}" placeholder="ফোন নম্বর">
+        <input id="cpPhone" value="${esc(activeCustomer.phone || '')}" placeholder="ফোন নম্বর" readonly>
         <input id="cpAddress" value="${esc(activeCustomer.address || '')}" placeholder="ঠিকানা">
       </div>
       <div style="margin-top:10px"><button class="btn green sm" type="button" onclick="updateCustomerProfile()">Update Profile</button></div>
@@ -913,9 +918,9 @@ function renderCustomerPortalModal() {
     <h3>My Orders</h3>
     ${customerOrderDocs.length ? customerOrderDocs.map(o => `
       <div style="border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:10px;background:#fff">
-        <div class="row" style="margin:0"><b>Invoice: ${esc(o.invoiceNo || o.id)}</b><span style="padding:3px 8px;border-radius:6px;background:#e2e8f0;font-weight:700">Status: ${esc(o.status || 'Pending')}</span></div>
-        <div style="margin-top:6px"><small>Total: ৳${Number(o.total || 0).toFixed(2)}</small></div>
-        <div style="margin-top:8px"><button class="btn blue sm" type="button" onclick="openOrderInvoice('${o.id}')">Invoice & PDF</button></div>
+        <div class="row" style="margin:0"><button class="btn blue sm" style="font-size:1rem;padding:9px 12px" type="button" onclick="openOrderInvoice('${o.id}')">Order ID: ${esc(o.id)}</button><span style="padding:3px 8px;border-radius:6px;background:#e2e8f0;font-weight:700">Status: ${esc(o.status || 'Pending')}</span></div>
+        <div style="margin-top:6px"><small>Date: ${esc(new Date(o.createdAt || Date.now()).toLocaleDateString('en-GB'))} · Total: ৳${Number(o.total || 0).toFixed(2)}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${(o.items||[]).map(it=>`<span class="order-item-row" style="display:inline-flex;align-items:center;gap:6px">${it.image ? `<img src="${esc(it.image)}" style="width:42px;height:42px;object-fit:contain">` : '💊'}${esc(it.name)} × ${Number(it.qty||1)}</span>`).join('')}</div>
+        <div style="margin-top:8px"><button class="btn blue sm" type="button" onclick="openOrderInvoice('${o.id}')">Open Invoice</button></div>
       </div>
     `).join('') : '<p>কোনো Order পাওয়া যায়নি।</p>'}
   `;
@@ -925,8 +930,8 @@ window.updateCustomerProfile = async () => {
   if (!activeCustomer?.uid) return;
   const name = $('cpName').value.trim(), phone = $('cpPhone').value.trim(), address = $('cpAddress').value.trim();
   if (!name || !phone || !address) return alert('নাম, ফোন ও ঠিকানা দিন');
-  await updateDoc(doc(customerDb, 'customers', activeCustomer.uid), { name, phone, address, updatedAt: new Date().toISOString() });
-  activeCustomer = { ...activeCustomer, name, phone, address };
+  await updateDoc(doc(customerDb, 'customers', activeCustomer.uid), { name, address, updatedAt: new Date().toISOString() });
+  activeCustomer = { ...activeCustomer, name, address };
   updateCustomerUI();
   renderCustomerPortalModal();
   alert('Profile আপডেট হয়েছে।');
@@ -940,57 +945,42 @@ window.registerCustomer = async () => {
     return;
   }
   try {
-    let cred;
-    let alreadyExists = false;
-    try {
-      cred = await createUserWithEmailAndPassword(customerAuth, email, password);
-    } catch (createError) {
-      if (createError.code !== 'auth/email-already-in-use') throw createError;
-      // Auth account may have been created earlier even if saving the customer profile failed.
-      cred = await signInWithEmailAndPassword(customerAuth, email, password);
-      alreadyExists = true;
-    }
-
-    const customerRef = doc(customerDb, 'customers', cred.user.uid);
-    const existingProfile = await getDoc(customerRef);
-    if (!existingProfile.exists()) {
-      await setDoc(customerRef, {
-        name, phone, address, email, customerId: '', status: 'Pending', createdAt: new Date().toISOString()
-      });
-      await signOut(customerAuth);
-      $('customerMsg').textContent = alreadyExists
-        ? 'আগের Auth account পাওয়া গেছে। Customer profile তৈরি করে Admin-এর কাছে নতুন Approval Request পাঠানো হয়েছে।'
-        : 'Registration Request Admin-এর কাছে পাঠানো হয়েছে। Approval হলে Customer ID চালু হবে।';
-      return;
-    }
-
-    const saved = existingProfile.data();
-    await signOut(customerAuth);
-    if (saved.status === 'Approved' && saved.customerId) {
-      $('customerMsg').textContent = 'এই ফোন নম্বর দিয়ে আগেই Registration Approved হয়েছে। Customer Login ব্যবহার করুন।';
-    } else if (saved.status === 'Rejected') {
-      $('customerMsg').textContent = 'এই অ্যাকাউন্টের আগের Request Rejected ছিল। Admin-এর সঙ্গে যোগাযোগ করুন।';
-    } else {
-      $('customerMsg').textContent = 'আপনার Registration Request আগে থেকেই জমা আছে এবং Admin Approval অপেক্ষায় আছে। নতুন করে Register করার প্রয়োজন নেই।';
-    }
+    await customerPersistenceReady;
+    const cred = await createUserWithEmailAndPassword(customerAuth, email, password);
+    await setDoc(doc(customerDb, 'customers', cred.user.uid), {
+      name, phone, address, email, customerId: '', status: 'Pending', createdAt: new Date().toISOString()
+    });
+    $('customerMsg').textContent = 'Registration Request Admin-এর কাছে পাঠানো হয়েছে। Approval হলে Customer ID চালু হবে। Session সংরক্ষিত থাকবে।';
   } catch (e) {
-    if (customerAuth.currentUser) await signOut(customerAuth).catch(() => {});
-    $('customerMsg').textContent = e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential'
-      ? 'এই ফোন নম্বরের Auth account আগে থেকেই আছে, কিন্তু Password মেলেনি। Customer Login-এর সঠিক Password দিন।'
-      : 'Registration সম্পন্ন হয়নি: ' + (e.message || 'Unknown error');
+    // Recover an Auth account created earlier when the Firestore profile write failed.
+    if (e.code === 'auth/email-already-in-use') {
+      try {
+        const existing = await signInWithEmailAndPassword(customerAuth, email, password);
+        const profileRef = doc(customerDb, 'customers', existing.user.uid);
+        const profileSnap = await getDoc(profileRef);
+        if (!profileSnap.exists()) {
+          await setDoc(profileRef, { name, phone, address, email, customerId: '', status: 'Pending', createdAt: new Date().toISOString() });
+          $('customerMsg').textContent = 'আগের অসম্পূর্ণ Registration ঠিক করে Approval Request পাঠানো হয়েছে।';
+        } else $('customerMsg').textContent = 'এই ফোন নম্বরে Account আগে থেকেই আছে। Customer Login করুন।';
+        await signOut(customerAuth);
+      } catch (recoverError) {
+        $('customerMsg').textContent = 'আগের Account পাওয়া গেছে, কিন্তু Profile ঠিক করা যায়নি: ' + recoverError.message;
+      }
+    } else $('customerMsg').textContent = 'Registration হয়নি: ' + e.message;
   }
 };
 
 window.loginCustomer = async () => {
+  await customerPersistenceReady;
   const email = phoneEmail($('regPhone').value), password = $('regPassword').value;
   if (!email || !password) return ($('customerMsg').textContent = 'ফোন নম্বর ও Password দিন।');
   try {
+    await customerPersistenceReady;
     const cred = await signInWithEmailAndPassword(customerAuth, email, password);
     const snap = await getDoc(doc(customerDb, 'customers', cred.user.uid));
     if (!snap.exists()) { await signOut(customerAuth); throw new Error('Customer profile পাওয়া যায়নি।'); }
     const c = snap.data();
     if (c.status !== 'Approved' || !c.customerId) {
-      await signOut(customerAuth);
       $('customerMsg').textContent = 'আপনার Request এখনো Admin Approval অপেক্ষায় আছে।';
       return;
     }
@@ -1002,6 +992,19 @@ window.loginCustomer = async () => {
     $('customerMsg').textContent = 'Login হয়নি: ' + e.message;
   }
 };
+
+
+onAuthStateChanged(customerAuth, async user => {
+  if (!user) { activeCustomer = null; updateCustomerUI(); return; }
+  try {
+    const snap = await getDoc(doc(customerDb, 'customers', user.uid));
+    if (!snap.exists()) { activeCustomer = null; updateCustomerUI(); return; }
+    const profile = snap.data();
+    if (profile.status === 'Approved' && profile.customerId) {
+      activeCustomer = { uid: user.uid, ...profile }; updateCustomerUI();
+    } else { activeCustomer = null; updateCustomerUI(); }
+  } catch (e) { console.warn('Customer session restore:', e.message); }
+});
 
 window.logoutCustomer = async () => {
   await signOut(customerAuth);
@@ -1068,7 +1071,8 @@ window.renderDashboardOrders = () => {
   const rows = dashboardOrderDocs.filter(o => {
     const statusOk = dashboardOrderFilter === 'All' || (o.status || 'Pending') === dashboardOrderFilter;
     const qOk = [o.invoiceNo, o.customer, o.phone, o.customerId].join(' ').toLowerCase().includes(q);
-    const dOk = isWithinDateRange(o.deliveredAt || o.createdAt, fromDate, toDate);
+    const dateKey = String(o.createdAt || o.deliveredAt || '').slice(0,10);
+    const dOk = (!fromDate || dateKey >= fromDate) && (!toDate || dateKey <= toDate);
     return statusOk && qOk && dOk;
   });
 
@@ -1092,7 +1096,7 @@ window.renderDashboardOrders = () => {
     return `
       <div class="admin-item">
         <div style="flex:1;min-width:260px">
-          <b>${esc(o.invoiceNo || o.id)} · ${esc(o.customer || '')}</b> · ৳${Number(o.total || 0).toFixed(2)}
+          <button class="btn blue sm" type="button" onclick="openOrderInvoice('${o.id}')">Order ID: ${esc(o.id)}</button> · <b>${esc(o.customer || '')}</b> · ৳${Number(o.total || 0).toFixed(2)}
           ${o.customerId ? `<br><small>Customer ID: ${esc(o.customerId)}</small>` : ''}
           <br><small>${esc(o.phone || '')} · Date: ${esc(new Date(o.deliveredAt || o.createdAt || Date.now()).toLocaleString('en-GB'))}</small>
           <div style="margin-top:6px">
@@ -1127,10 +1131,13 @@ window.addOrderItem = async orderId => {
   const idx = currentItems.findIndex(x => x.id === prod.id);
   const unitPrice = Number(prod.price ?? prod.mrp ?? 0);
   if (idx >= 0) currentItems[idx].qty = Number(currentItems[idx].qty || 0) + qty;
-  else currentItems.push({ id: prod.id, name: prod.name, price: unitPrice, mrp: Number(prod.mrp ?? unitPrice), discount: Number(prod.discount || 0), qty });
+  else currentItems.push({ id: prod.id, name: prod.name, price: unitPrice, mrp: Number(prod.mrp ?? unitPrice), discount: Number(prod.discount || 0), image: prod.image || '', qty });
   const newTotal = currentItems.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
   await updateDoc(doc(db, 'orders', orderId), { items: currentItems, total: Number(newTotal.toFixed(2)) });
-  await updateDoc(doc(db, 'products', prod.id), { stock: increment(-qty) }).catch(() => {});
+  await updateDoc(doc(db, 'products', prod.id), { stock: increment(-qty) });
+  prod.stock = Number(prod.stock || 0) - qty;
+  await recordStockMovement({ type: 'SELL-ORDER-EDIT', productId: prod.id, productName: prod.name, qtyOut: qty, reference: order.invoiceNo || orderId, amount: unitPrice * qty });
+  renderStockTab();
 };
 
 window.deleteOrderItem = async (orderId, itemIndex) => {
@@ -1141,8 +1148,44 @@ window.deleteOrderItem = async (orderId, itemIndex) => {
   const deletedItems = [...(order.deletedItems || []), { name: target.name, qty: Number(target.qty || 1) }];
   const newTotal = updatedItems.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
   await updateDoc(doc(db, 'orders', orderId), { items: updatedItems, deletedItems, total: Number(newTotal.toFixed(2)) });
-  if (target.id) await updateDoc(doc(db, 'products', target.id), { stock: increment(Number(target.qty || 1)) }).catch(() => {});
+  if (target.id) {
+    await updateDoc(doc(db, 'products', target.id), { stock: increment(Number(target.qty || 1)) });
+    const p = productsData.find(x => x.id === target.id); if (p) p.stock = Number(p.stock || 0) + Number(target.qty || 1);
+    await recordStockMovement({ type: 'ORDER_ITEM_REMOVED', productId: target.id, productName: target.name, qtyIn: target.qty, reference: order.invoiceNo || orderId });
+    renderStockTab();
+  }
 };
+
+window.cancelOrderFromInvoice = async orderId => {
+  try { await window.updateOrderStatus(orderId, 'Cancelled'); openOrderInvoice(orderId); }
+  catch (e) { alert('Order Cancel করা যায়নি: ' + (e?.message || e)); }
+};
+
+window.cancelOrderItem = async (orderId, itemIndex) => {
+  const order = dashboardOrderDocs.find(o => o.id === orderId);
+  const target = order?.items?.[itemIndex];
+  if (!order || !target || !['Pending','Confirmed'].includes(order.status || 'Pending')) return;
+  const qty = Number($(`invoiceCancel_${orderId}_${itemIndex}`)?.value || 0);
+  const available = Number(target.qty || 1);
+  if (!qty || qty < 1 || qty > available) return alert(`১ থেকে ${available} এর মধ্যে Qty দিন`);
+  if (!confirm(`${target.name} থেকে ${qty} টি Cancel করবেন?`)) return;
+  const nextItems = [...order.items];
+  if (qty === available) nextItems.splice(itemIndex, 1);
+  else nextItems[itemIndex] = { ...target, qty: available - qty };
+  const cancelledItems = [...(order.cancelledItems || []), { id: target.id || '', name: target.name, qty, date: new Date().toISOString(), price: Number(target.price || 0) }];
+  const total = nextItems.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
+  await updateDoc(doc(db, 'orders', orderId), { items: nextItems, cancelledItems, total: Number(total.toFixed(2)) });
+  order.items = nextItems; order.cancelledItems = cancelledItems; order.total = Number(total.toFixed(2));
+  if (target.id) {
+    await updateDoc(doc(db, 'products', target.id), { stock: increment(qty) });
+    const p = productsData.find(x => x.id === target.id); if (p) p.stock = Number(p.stock || 0) + qty;
+    await recordStockMovement({ type: 'ITEM_CANCEL_RESTOCK', productId: target.id, productName: target.name, qtyIn: qty, reference: order.invoiceNo || orderId });
+    renderStockTab();
+  }
+  openOrderInvoice(orderId);
+};
+
+window.submitReturnFromInvoice = async (orderId, itemIndex) => { const order = dashboardOrderDocs.find(o => o.id === orderId); const qty = Number($(`invoiceRet_${orderId}_${itemIndex}`)?.value || 0); const box = $(`retQty_${orderId}_${itemIndex}`); if (box) box.value = qty; else { const tempId = `retQty_${orderId}_${itemIndex}`; const temp = document.createElement('input'); temp.id=tempId; temp.value=String(qty); temp.hidden=true; document.body.appendChild(temp); } await submitReturnQty(orderId,itemIndex); document.getElementById(`retQty_${orderId}_${itemIndex}`)?.remove(); if (order) openOrderInvoice(orderId); };
 
 window.submitReturnQty = async (orderId, itemIndex) => {
   const order = dashboardOrderDocs.find(o => o.id === orderId);
@@ -1173,9 +1216,11 @@ function startReturnsListener() {
 
 window.renderReturnMedicineList = () => {
   if (!$('returnMedicineList')) return;
-  $('returnMedicineList').innerHTML = returnDocs.length ? returnDocs.map(r => `
+  const from = $('returnFromDate')?.value || '', to = $('returnToDate')?.value || '';
+  const filteredReturns = returnDocs.filter(r => { const day=String(r.createdAt||'').slice(0,10); return (!from||day>=from)&&(!to||day<=to); });
+  $('returnMedicineList').innerHTML = filteredReturns.length ? filteredReturns.map(r => `
     <div class="admin-item">
-      <div><b>${esc(r.medicineName)}</b> · Qty: <b>${Number(r.qty || 0)}</b> · Invoice: ${esc(r.invoiceNo || '')}<br><small>Status: ${esc(r.status || 'Pending Approval')}</small></div>
+      <div><b>${esc(r.medicineName)}</b> · Qty: <b>${Number(r.qty || 0)}</b> · Invoice: ${esc(r.invoiceNo || '')}<br><small>Date: ${esc(new Date(r.createdAt || Date.now()).toLocaleDateString('en-GB'))} · Status: ${esc(r.status || 'Pending Approval')}</small></div>
       <div>${r.status !== 'Approved' ? `<button class="btn green sm" type="button" onclick="approveReturnMedicine('${r.id}')">Approve & Restock</button>` : `<span class="order-item-row">✓ Restocked</span>`}</div>
     </div>
   `).join('') : '<p>কোনো Return Medicine নেই।</p>';
@@ -1185,26 +1230,49 @@ window.approveReturnMedicine = async returnId => {
   const rec = returnDocs.find(x => x.id === returnId);
   if (!rec || rec.status === 'Approved') return;
   const prodMatch = productsData.find(p => p.id === rec.productId || p.name === rec.medicineName);
-  if (prodMatch) await updateDoc(doc(db, 'products', prodMatch.id), { stock: increment(Number(rec.qty || 0)) });
+  if (prodMatch) {
+    await updateDoc(doc(db, 'products', prodMatch.id), { stock: increment(Number(rec.qty || 0)) });
+    prodMatch.stock = Number(prodMatch.stock || 0) + Number(rec.qty || 0);
+    await recordStockMovement({ type: 'RETURN', productId: prodMatch.id, productName: rec.medicineName, qtyIn: rec.qty, reference: rec.invoiceNo || rec.orderId });
+    renderStockTab();
+  }
   await updateDoc(doc(db, 'returns', returnId), { status: 'Approved', approvedAt: new Date().toISOString() });
 };
 
 window.updateOrderStatus = async (id, status) => {
-  const order = dashboardOrderDocs.find(o => o.id === id);
-  const patch = { status, updatedAt: new Date().toISOString() };
-  if (status === 'Delivered') patch.deliveredAt = new Date().toISOString();
+  const orderRef = doc(db, 'orders', id);
+  const now = new Date().toISOString();
   if (status === 'Cancelled') {
-    patch.cancelledAt = new Date().toISOString();
-    patch.restockApproved = false;
-    if (order?.stockDeducted && !order?.restockedOnCancel) {
-      for (const it of (order.items || [])) {
-        if (it.id) await updateDoc(doc(db, 'products', it.id), { stock: increment(Number(it.qty || 1)) }).catch(() => {});
+    const restocked = [];
+    await runTransaction(db, async tx => {
+      restocked.length = 0;
+      const orderSnap = await tx.get(orderRef);
+      if (!orderSnap.exists()) throw new Error('Order পাওয়া যায়নি');
+      const data = orderSnap.data();
+      if (data.status === 'Cancelled') return;
+      const items = Array.isArray(data.items) ? data.items : [];
+      const shouldRestock = data.stockDeducted !== false && data.restockedOnCancel !== true;
+      const productRefs = shouldRestock ? items.filter(it => it.id).map(it => ({ item: it, ref: doc(db, 'products', it.id) })) : [];
+      const productSnaps = [];
+      for (const entry of productRefs) productSnaps.push({ ...entry, snap: await tx.get(entry.ref) });
+      for (const entry of productSnaps) {
+        if (!entry.snap.exists()) continue;
+        const qty = Number(entry.item.qty || 1);
+        tx.update(entry.ref, { stock: Number(entry.snap.data().stock || 0) + qty });
+        restocked.push({ id: entry.item.id, name: entry.item.name, qty });
       }
-      patch.restockedOnCancel = true;
-      patch.restockApproved = true;
+      tx.update(orderRef, { status: 'Cancelled', cancelledAt: now, updatedAt: now, restockedOnCancel: shouldRestock, restockApproved: shouldRestock });
+    });
+    for (const item of restocked) {
+      const p = productsData.find(x => x.id === item.id); if (p) p.stock = Number(p.stock || 0) + item.qty;
+      await recordStockMovement({ type: 'CANCEL_RESTOCK', productId: item.id, productName: item.name, qtyIn: item.qty, reference: id });
     }
+    renderStockTab();
+  } else {
+    const patch = { status, updatedAt: now };
+    if (status === 'Delivered') patch.deliveredAt = now;
+    await updateDoc(orderRef, patch);
   }
-  await updateDoc(doc(db, 'orders', id), patch);
 };
 
 window.approveCancelledRestock = async orderId => {
@@ -1213,19 +1281,23 @@ window.approveCancelledRestock = async orderId => {
   if (!order.restockApproved) {
     for (const it of (order.items || [])) {
       const match = productsData.find(p => p.id === it.id || p.name === it.name);
-      if (match) await updateDoc(doc(db, 'products', match.id), { stock: increment(Number(it.qty || 1)) });
+      if (match) {
+        await updateDoc(doc(db, 'products', match.id), { stock: increment(Number(it.qty || 1)) });
+        match.stock = Number(match.stock || 0) + Number(it.qty || 1);
+        await recordStockMovement({ type: 'CANCEL_RESTOCK', productId: match.id, productName: it.name, qtyIn: it.qty, reference: order.invoiceNo || orderId });
+      }
     }
   }
   await updateDoc(doc(db, 'orders', orderId), { restockApproved: true, restockedOnCancel: true });
+  renderStockTab();
 };
 
 function renderCancelledArchive() {
   if (!$('cancelledArchiveList')) return;
-  const fromDate = $('cancelFromDate')?.value || '';
-  const toDate = $('cancelToDate')?.value || '';
+  const from = $('cancelledFromDate')?.value || '', to = $('cancelledToDate')?.value || '';
   const list = dashboardOrderDocs
     .filter(o => o.status === 'Cancelled')
-    .filter(o => isWithinDateRange(o.cancelledAt || o.createdAt, fromDate, toDate));
+    .filter(o => { const day=String(o.cancelledAt || o.createdAt || '').slice(0,10); return (!from||day>=from)&&(!to||day<=to); });
   const totalAmt = list.reduce((s, o) => s + Number(o.total || 0), 0);
   $('cancelledArchiveList').innerHTML = `
     ${list.map(o => `<div class="admin-item"><div><b>${esc(o.invoiceNo || o.id)}</b> · ${esc(o.customer || '')} · ৳${Number(o.total || 0).toFixed(2)}</div><div>${!o.restockApproved ? `<button class="btn green sm" type="button" onclick="approveCancelledRestock('${o.id}')">Approve & Restock</button>` : `<span class="order-item-row">✓ Restocked</span>`}</div></div>`).join('') || '<p>কোনো Cancelled Order নেই।</p>'}
@@ -1253,15 +1325,13 @@ window.renderSellReport = () => {
   const daySel = $('sellDayFilter')?.value || '';
   const monthSel = $('sellMonthFilter')?.value || '';
   const yearSel = $('sellYearFilter')?.value || '';
-  const fromDate = $('sellFromDate')?.value || '';
-  const toDate = $('sellToDate')?.value || '';
+  const fromDate = $('sellFromDate')?.value || '', toDate = $('sellToDate')?.value || '';
   const rows = dashboardOrderDocs
     .filter(o => o.status === 'Delivered')
     .filter(o => {
-      const rawDate = o.deliveredAt || o.createdAt;
-      const dateKey = datePart(rawDate);
-      if (!isWithinDateRange(rawDate, fromDate, toDate)) return false;
-      const d = new Date(dateKey + 'T12:00:00');
+      const d = new Date(o.deliveredAt || o.createdAt || Date.now());
+      const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      if (fromDate && key < fromDate) return false; if (toDate && key > toDate) return false;
       if (daySel && String(d.getDate()).padStart(2, '0') !== daySel) return false;
       if (monthSel && String(d.getMonth() + 1).padStart(2, '0') !== monthSel) return false;
       if (yearSel && String(d.getFullYear()) !== yearSel) return false;
@@ -1331,8 +1401,12 @@ window.savePurchaseEntry = async () => {
     items: [...purchaseCart], totalMrp, collectedAmount, percentDiscount, createdAt: new Date().toISOString()
   });
   for (const item of purchaseCart) {
-    await updateDoc(doc(db, 'products', item.id), { stock: increment(Number(item.qty || 1)) }).catch(() => {});
+    await updateDoc(doc(db, 'products', item.id), { stock: increment(Number(item.qty || 1)) });
+    const p = productsData.find(x => x.id === item.id);
+    if (p) p.stock = Number(p.stock || 0) + Number(item.qty || 1);
+    await recordStockMovement({ type: 'PURCHASE', productId: item.id, productName: item.name, qtyIn: item.qty, reference: 'PUR-' + dateVal, amount: Number(item.mrp || 0) * Number(item.qty || 1), date: dateVal });
   }
+  renderStockTab();
   purchaseCart = [];
   $('purCollectedAmount').value = '';
   $('purCompany').value = '';
@@ -1353,82 +1427,45 @@ function startPurchasesListener() {
 window.renderPurchasesHistory = () => {
   if (!$('purchasesHistoryList')) return;
   const q = ($('purSearch')?.value || '').toLowerCase();
-  const fromDate = $('purFromDate')?.value || '';
-  const toDate = $('purToDate')?.value || '';
-  const rows = purchasesDocs.filter(p => isWithinDateRange(p.date || p.createdAt, fromDate, toDate) && [p.invoiceNo, p.company, ...(p.items || []).map(i => i.name || '')].join(' ').toLowerCase().includes(q));
+  const ym = $('purMonthFilter')?.value || '';
+  const from = $('purFromDate')?.value || '', to = $('purToDate')?.value || '';
+  const rows = purchasesDocs.filter(p => (!from || String(p.date||'') >= from) && (!to || String(p.date||'') <= to) && (!ym || String(p.date || '').startsWith(ym)) && [p.invoiceNo, p.company].join(' ').toLowerCase().includes(q));
   $('purchasesHistoryList').innerHTML = rows.length ? rows.map(p => `<div class="admin-item"><div><b>${esc(p.invoiceNo)} · ${esc(p.company)}</b> · ${esc(p.date)}<br><small>MRP: ৳${Number(p.totalMrp || 0).toFixed(2)} · Paid: ৳${Number(p.collectedAmount || 0).toFixed(2)} · Margin: ${Number(p.percentDiscount || 0).toFixed(2)}%</small></div></div>`).join('') : '<p>কোনো Purchase রেকর্ড নেই।</p>';
 };
 
-// Initialize date filters only after their render functions are defined.
-resetSellFiltersToCurrentMonth();
-setPurchaseCurrentMonth();
-
 window.saveAuthorizeProfile = async () => {
-  if (!admin) return alert('Admin Login প্রয়োজন।');
-  const wasEditing = editingAuthorizeIndex >= 0;
   const name = $('authName').value.trim(), post = $('authPost').value.trim(), pic = $('authPic').value.trim();
   if (!name || !post) return alert('নাম ও পদবি দিন');
-  const next = [...authorizeProfiles];
-  const profile = { id: editingAuthorizeIndex >= 0 ? (next[editingAuthorizeIndex].id || 'auth-' + Date.now()) : 'auth-' + Date.now(), name, post, pic };
-  if (editingAuthorizeIndex >= 0) next[editingAuthorizeIndex] = profile;
-  else next.push(profile);
+  const next=[...authorizeProfiles]; const profile={name,post,pic}; if(editingAuthorizeIndex>=0) next[editingAuthorizeIndex]=profile; else next.push(profile);
   await setDoc(doc(db, 'settings', 'authorize'), { profiles: next, updatedAt: new Date().toISOString() });
-  authorizeProfiles = next;
-  cancelAuthorizeEdit();
-  renderAuthorizePreview();
-  alert(wasEditing ? 'Authorize Profile আপডেট হয়েছে।' : 'নতুন Authorize Profile যোগ হয়েছে।');
+  authorizeProfiles=next; editingAuthorizeIndex=-1; $('authName').value=''; $('authPost').value=''; $('authPic').value=''; renderAuthorizePreview(); alert('Authorize Profile সংরক্ষণ হয়েছে।');
 };
-window.editAuthorizeProfile = index => {
-  const p = authorizeProfiles[index]; if (!p) return;
-  editingAuthorizeIndex = index;
-  $('authName').value = p.name || ''; $('authPost').value = p.post || ''; $('authPic').value = p.pic || '';
-  $('saveAuthorizeBtn').textContent = 'Update Authorize Profile';
-  $('cancelAuthorizeEditBtn').classList.remove('hide');
-  $('authName').scrollIntoView({behavior:'smooth',block:'center'});
-};
-window.cancelAuthorizeEdit = () => {
-  editingAuthorizeIndex = -1;
-  if ($('authName')) $('authName').value = '';
-  if ($('authPost')) $('authPost').value = '';
-  if ($('authPic')) $('authPic').value = '';
-  if ($('saveAuthorizeBtn')) $('saveAuthorizeBtn').textContent = '+ Add Authorize Profile';
-  $('cancelAuthorizeEditBtn')?.classList.add('hide');
-};
-window.deleteAuthorizeProfile = async index => {
-  if (!admin || !confirm('এই Authorize Profile মুছে ফেলবেন?')) return;
-  const next = authorizeProfiles.filter((_, i) => i !== index);
-  await setDoc(doc(db, 'settings', 'authorize'), { profiles: next, updatedAt: new Date().toISOString() });
-  authorizeProfiles = next;
-  if (editingAuthorizeIndex === index) cancelAuthorizeEdit();
-  renderAuthorizePreview();
-};
-function renderAuthorizePreview() {
-  if (!$('authorizeProfilePreview')) return;
-  $('authorizeProfilePreview').innerHTML = authorizeProfiles.length
-    ? authorizeProfiles.map((p, i) => `<div class="auth-card">${p.pic ? `<img src="${esc(p.pic)}" alt="Auth" onerror="this.style.display='none'">` : ''}<div style="flex:1"><b>${esc(p.name)}</b><br><small>${esc(p.post)}</small></div><button class="btn sm" type="button" onclick="editAuthorizeProfile(${i})">Edit</button><button class="btn red sm" type="button" onclick="deleteAuthorizeProfile(${i})">Delete</button></div>`).join('')
-    : '<p class="muted">কোনো Authorize Profile সেট করা হয়নি।</p>';
+
+function renderAuthorizePreview() { if (!$('authorizeProfilePreview')) return; $('authorizeProfilePreview').innerHTML=authorizeProfiles.length?authorizeProfiles.map((p,i)=>`<div class="auth-card">${p.pic?`<img src="${esc(p.pic)}" alt="Profile" onerror="this.outerHTML='💊'">`:''}<div style="flex:1"><b>${esc(p.name)}</b><br><small>${esc(p.post)}</small></div><button class="btn sm" onclick="editAuthorizeProfile(${i})">Edit</button><button class="btn red sm" onclick="deleteAuthorizeProfile(${i})">Delete</button></div>`).join(''):'<p class="muted">কোনো Authorize Profile সেট করা হয়নি।</p>'; }
+window.editAuthorizeProfile=i=>{const p=authorizeProfiles[i];if(!p)return;$('authName').value=p.name||'';$('authPost').value=p.post||'';$('authPic').value=p.pic||'';editingAuthorizeIndex=i;};
+window.deleteAuthorizeProfile=async i=>{if(!confirm('এই Authorize Profile মুছবেন?'))return;const next=authorizeProfiles.filter((_,n)=>n!==i);await setDoc(doc(db,'settings','authorize'),{profiles:next,updatedAt:new Date().toISOString()});authorizeProfiles=next;renderAuthorizePreview();};
+
+function startStockTransactionsListener() {
+  if (!admin) return;
+  if (stockTransactionsUnsub) stockTransactionsUnsub();
+  stockTransactionsUnsub = onSnapshot(query(collection(db, 'stockTransactions'), orderBy('createdAt', 'desc')), snap => {
+    stockTransactionsDocs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  }, err => console.warn('Stock transaction listener:', err));
 }
 
 window.exportAllAccountingExcel = () => {
-  const csvRow = arr => arr.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
-  const lines = [csvRow(['SECTION', 'DATE_OR_ID', 'NAME', 'DETAIL', 'AMOUNT_OR_QTY'])];
-  productsData.forEach(p => lines.push(csvRow(['STOCK', p.id, p.name, p.category || '', Number(p.stock ?? 0)])));
-  purchasesDocs.forEach(pu => lines.push(csvRow(['PURCHASE', pu.date || '', pu.company || '', pu.invoiceNo || '', Number(pu.collectedAmount || 0)])));
-  dashboardOrderDocs.filter(o => o.status === 'Delivered').forEach(o => lines.push(csvRow(['SELL', o.deliveredAt || o.createdAt || '', o.customer || '', o.invoiceNo || '', Number(o.total || 0)])));
-  dashboardOrderDocs.filter(o => o.status === 'Cancelled').forEach(o => lines.push(csvRow(['CANCEL', o.cancelledAt || o.createdAt || '', o.customer || '', o.invoiceNo || '', Number(o.total || 0)])));
-  returnDocs.forEach(r => lines.push(csvRow(['RETURN', r.createdAt || '', r.medicineName || '', r.invoiceNo || '', Number(r.qty || 0)])));
-  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `Meghna_Drug_House_${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
+  const csvRow = arr => arr.map(v => `\"${String(v ?? '').replace(/\"/g, '\\"')}\"`).join(',');
+  const lines = [csvRow(['DATE','TRANSACTION','PRODUCT','INVOICE / REFERENCE','QTY IN','QTY OUT','CURRENT STOCK','AMOUNT (BDT)'])];
+  stockTransactionsDocs.slice().reverse().forEach(t => lines.push(csvRow([t.date||t.createdAt||'',t.type||'',t.productName||'',t.reference||'',Number(t.qtyIn||0),Number(t.qtyOut||0),Number(t.currentStock||''),Number(t.amount||0)])));
+  productsData.forEach(p=>lines.push(csvRow([new Date().toISOString().slice(0,10),'CLOSING STOCK',p.name||'',p.id,0,0,Number(p.stock||0),0])));
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`Meghna_Drug_House_Ledger_${new Date().toISOString().slice(0,10)}.csv`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 };
 
 window.renderDashboardProducts = () => {
   if (!$('dashboardProducts')) return;
   const q = ($('productSearchAdmin')?.value || '').toLowerCase();
   const rows = productsData.filter(p => (p.name || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q));
-  $('dashboardProducts').innerHTML = rows.map(p => `<div class="admin-item"><span><b>${esc(p.name)}</b> <small>(${esc(p.category || '')})</small><br>MRP ৳${Number(p.mrp ?? p.price ?? 0).toFixed(2)} · ৳${Number(p.price ?? 0).toFixed(2)} · Stock ${Number(p.stock ?? 0)}</span><span><button class="btn" type="button" onclick="editProduct('${p.id}')">Edit</button> <button class="btn red" type="button" onclick="deleteProduct('${p.id}')">Delete</button></span></div>`).join('') || '<p>কোনো Product নেই।</p>';
+  $('dashboardProducts').innerHTML = rows.map(p => `<div class="admin-item"><span style="display:flex;align-items:center;gap:10px">${p.image ? `<img src="${esc(String(p.image).trim())}" alt="" style="width:58px;height:58px;object-fit:contain;background:white;border-radius:8px" onerror="this.outerHTML='💊'">` : '<span style="font-size:30px">💊</span>'}<span><b>${esc(p.name)}</b> <small>(${esc(p.category || '')})</small><br>MRP ৳${Number(p.mrp ?? p.price ?? 0).toFixed(2)} · ৳${Number(p.price ?? 0).toFixed(2)} · Stock ${Number(p.stock ?? 0)}</span></span><span><button class="btn" type="button" onclick="editProduct('${p.id}')">Edit</button> <button class="btn red" type="button" onclick="deleteProduct('${p.id}')">Delete</button></span></div>`).join('') || '<p>কোনো Product নেই।</p>';
 };
 
 window.renderDashboardCustomers = () => {
@@ -1443,7 +1480,7 @@ window.renderDashboardCustomers = () => {
 
 window.approveCustomer = async uid => {
   const customer = dashboardCustomers.find(c => c.id === uid);
-  const id = customer?.customerId || ('MDH-C-' + Math.random().toString(36).slice(2, 8).toUpperCase());
+  const id = customer?.customerId || ('MDH-C-' + String(Math.floor(100000 + Math.random() * 900000))); 
   await updateDoc(doc(db, 'customers', uid), { status: 'Approved', customerId: id, approvedAt: new Date().toISOString() });
   alert('Customer approved. ID: ' + id);
 };
